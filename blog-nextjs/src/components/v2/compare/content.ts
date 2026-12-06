@@ -90,6 +90,8 @@ export interface ComparePage {
   updated: string;
   published: string;
   them: string;
+  themType: string;
+  themHint: string;
   us: string;
   title: string;
   description: string;
@@ -312,6 +314,8 @@ function normalize(raw: Raw, body: string, bodyStartLine: number, file: string):
     updated,
     published,
     them: str(raw, 'them', file),
+    themType: str(raw, 'themType', file, { optional: true }) || 'Design tool',
+    themHint: str(raw, 'themHint', file, { optional: true }) || 'Template · photo · text, placed by hand',
     us: str(raw, 'us', file),
     title,
     description,

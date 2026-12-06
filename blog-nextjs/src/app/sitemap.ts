@@ -44,7 +44,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/ai-thumbnails`,
-      lastModified: new Date('2026-11-13'),
+      lastModified: new Date('2026-12-06'),
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/pricing`,
+      lastModified: new Date('2026-12-06'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
@@ -116,11 +122,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     // Comparisons (content/compare). Listed by hand: the sitemap is refreshed on the server, where
     // the content/ folder is not available. Add each new file here.
-    ...['/compare/canva-youtube-thumbnail'].map((path) => ({
+    {
+      url: `${baseUrl}/compare`,
+      lastModified: new Date('2026-12-06'),
+      changeFrequency: 'weekly',
+      priority: 0.8,
+    },
+    ...[
+      { path: '/compare/canva-youtube-thumbnail', updated: '2026-10-26' },
+      { path: '/compare/pikzels-alternative', updated: '2026-12-06' },
+      { path: '/compare/thumbnailcreator-alternative', updated: '2026-12-06' },
+      { path: '/compare/thumbmagic-alternative', updated: '2026-12-06' },
+      { path: '/compare/photoshop-youtube-thumbnail', updated: '2026-12-06' },
+    ].map(({ path, updated }) => ({
       url: `${baseUrl}${path}`,
-      lastModified: new Date('2026-10-26'),
+      lastModified: new Date(updated),
       changeFrequency: 'monthly' as const,
-      priority: 0.7,
+      priority: 0.8,
     })),
     {
       url: `${baseUrl}/youtube-thumbnail-fonts`,

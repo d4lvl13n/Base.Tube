@@ -77,7 +77,7 @@ export function buildCompareJsonLd(p: ComparePage) {
         '@id': `${url}#breadcrumb`,
         itemListElement: [
           { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
-          { '@type': 'ListItem', position: 2, name: 'AI thumbnails', item: `${SITE_URL}/ai-thumbnails` },
+          { '@type': 'ListItem', position: 2, name: 'Compare', item: `${SITE_URL}/compare` },
           { '@type': 'ListItem', position: 3, name: p.crumb, item: url },
         ],
       },

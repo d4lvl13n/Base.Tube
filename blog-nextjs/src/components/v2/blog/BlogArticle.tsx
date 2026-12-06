@@ -20,6 +20,18 @@ interface BlogArticleProps {
   slug: string;
 }
 
+/**
+ * Splits sanitized article HTML before the 3rd <h2> (when at least 4 <h2> headings exist)
+ * so we can place a single non-intrusive contextual CTA mid-article where engaged readers see it.
+ */
+function splitForMidCta(html: string): [string, string | null] {
+  const matches = [...html.matchAll(/<h2\b/gi)];
+  if (matches.length < 4) return [html, null];
+  const cut = matches[2].index;
+  if (cut === undefined || cut < 600) return [html, null];
+  return [html.slice(0, cut), html.slice(cut)];
+}
+
 export default function BlogArticle({ post, slug }: BlogArticleProps) {
   const featuredImage = getFeaturedImageUrl(post);
   const cleanTitle = getCleanTitle(post);
@@ -46,6 +58,9 @@ export default function BlogArticle({ post, slug }: BlogArticleProps) {
       ctaHaystack
     );
   const ctaVariant = isThumbnailPost ? 'thumbnail' : isMonetizePost ? 'monetize' : 'default';
+
+  const sanitizedHtml = sanitizeContent(post.content.rendered);
+  const [bodyTop, bodyBottom] = splitForMidCta(sanitizedHtml);
 
   return (
     <div className="v2-root">
@@ -98,10 +113,73 @@ export default function BlogArticle({ post, slug }: BlogArticleProps) {
 
         {/* Article Body */}
         <div className="v2-article-body">
-          <article
-            className="v2-prose"
-            dangerouslySetInnerHTML={{ __html: sanitizeContent(post.content.rendered) }}
-          />
+          <article className="v2-prose">
+            <div dangerouslySetInnerHTML={{ __html: bodyTop }} />
+
+            {bodyBottom && (
+              <aside className="v2-article-mid-cta" aria-label="Try Base.Tube">
+                {ctaVariant === 'thumbnail' && (
+                  <>
+                    <div className="v2-article-mid-cta-eyebrow">AI YouTube Thumbnails</div>
+                    <div className="v2-article-mid-cta-title">
+                      Get 3 thumbnail ideas in your channel&apos;s style
+                    </div>
+                    <p className="v2-article-mid-cta-sub">
+                      Paste your video link or script. Generate three Test &amp; Compare concepts with your face, or run a free channel audit first.
+                    </p>
+                    <div className="v2-article-mid-cta-actions">
+                      <Link href="/ai-thumbnails" className="v2-btn v2-btn-primary">
+                        Try AI Thumbnails →
+                      </Link>
+                      <Link href="/youtube-channel-audit" className="v2-btn v2-btn-ghost">
+                        Free channel audit
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {ctaVariant === 'monetize' && (
+                  <>
+                    <div className="v2-article-mid-cta-eyebrow">Content Pass</div>
+                    <div className="v2-article-mid-cta-title">
+                      Keep 90% with a one-time fan pass
+                    </div>
+                    <p className="v2-article-mid-cta-sub">
+                      No monthly churn. Fans pay once, own their access, and can transfer it — with a 5% creator royalty on resales.
+                    </p>
+                    <div className="v2-article-mid-cta-actions">
+                      <Link href="/content-pass" className="v2-btn v2-btn-primary">
+                        How Content Pass works →
+                      </Link>
+                      <Link href="/pricing" className="v2-btn v2-btn-ghost">
+                        See pricing
+                      </Link>
+                    </div>
+                  </>
+                )}
+                {ctaVariant === 'default' && (
+                  <>
+                    <div className="v2-article-mid-cta-eyebrow">Free YouTube Toolkit</div>
+                    <div className="v2-article-mid-cta-title">
+                      Done editing? Make sure viewers actually click.
+                    </div>
+                    <p className="v2-article-mid-cta-sub">
+                      Run a free audit of your YouTube thumbnails and titles, or generate three new concepts in your channel&apos;s style.
+                    </p>
+                    <div className="v2-article-mid-cta-actions">
+                      <Link href="/youtube-channel-audit" className="v2-btn v2-btn-primary">
+                        Free channel audit →
+                      </Link>
+                      <Link href="/ai-thumbnails" className="v2-btn v2-btn-ghost">
+                        Explore AI Thumbnails
+                      </Link>
+                    </div>
+                  </>
+                )}
+              </aside>
+            )}
+
+            {bodyBottom && <div dangerouslySetInnerHTML={{ __html: bodyBottom }} />}
+          </article>
         </div>
 
         {/* Article Footer */}
@@ -195,16 +273,16 @@ export default function BlogArticle({ post, slug }: BlogArticleProps) {
             {ctaVariant === 'default' && (
               <>
                 <div className="v2-article-cta-title">
-                  Grow your channel. Own your economy.
+                  Turn your next upload into more clicks.
                 </div>
                 <p className="v2-article-cta-sub">
-                  Free thumbnail tools for creators, and a way to monetize that you actually own.
+                  Audit your thumbnails and titles for free, generate three Test &amp; Compare ideas in your channel&apos;s style, or monetize directly with Content Pass.
                 </p>
-                <Link href="/content-pass" className="v2-btn v2-btn-primary">
-                  Explore Content Pass →
+                <Link href="/youtube-channel-audit" className="v2-btn v2-btn-primary">
+                  Run free channel audit →
                 </Link>
-                <Link href="/tools" className="v2-article-cta-alt">
-                  Try the free thumbnail tools →
+                <Link href="/ai-thumbnails" className="v2-article-cta-alt">
+                  Or explore AI Thumbnails →
                 </Link>
               </>
             )}

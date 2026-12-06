@@ -26,9 +26,9 @@ export default function Footer() {
           <nav aria-label="Product">
             <p className="mb-4 text-sm font-semibold text-white">Product</p>
             <div className="space-y-2.5">
-              <a href="#pricing" className={footerLink}>
+              <Link href="/pricing" className={footerLink}>
                 Pricing
-              </a>
+              </Link>
               <Link href="/youtube-channel-audit" className={footerLink}>
                 Free channel audit
               </Link>
@@ -53,8 +53,8 @@ export default function Footer() {
               <Link href="/thumbnails/gaming" className={footerLink}>
                 Gaming thumbnails
               </Link>
-              <Link href="/compare/canva-youtube-thumbnail" className={footerLink}>
-                Canva vs AI thumbnails
+              <Link href="/compare" className={footerLink}>
+                Compare thumbnail makers
               </Link>
               <Link href="/creators/youtube" className={footerLink}>
                 YouTube creators

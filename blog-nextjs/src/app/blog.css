@@ -501,26 +501,50 @@
 
 .v2-prose table {
   width: 100%;
-  border-collapse: collapse;
-  margin-bottom: 32px;
+  border-collapse: separate;
+  border-spacing: 0;
+  margin: 32px 0;
   font-size: 14px;
+  border: 1px solid var(--v2-frost);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.v2-prose table tr,
+.v2-prose table tr:nth-child(even) {
+  background-color: transparent;
+}
+
+.v2-prose table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.025);
 }
 
 .v2-prose th {
   text-align: left;
-  padding: 12px 16px;
+  padding: 13px 16px;
   font-weight: 600;
-  color: var(--v2-text);
+  color: var(--v2-muted);
+  background-color: rgba(255, 255, 255, 0.025);
+  border: 0;
   border-bottom: 1px solid var(--v2-frost);
-  font-size: 12px;
-  letter-spacing: 0.5px;
+  font-size: 11px;
+  letter-spacing: 1px;
   text-transform: uppercase;
 }
 
 .v2-prose td {
-  padding: 12px 16px;
+  text-align: left;
+  padding: 14px 16px;
   color: #c8cacc;
+  background-color: transparent;
+  border: 0;
   border-bottom: 1px solid rgba(214, 235, 253, 0.07);
+  vertical-align: top;
+}
+
+.v2-prose tbody tr:last-child td {
+  border-bottom: 0;
 }
 
 .v2-prose .wp-block-image {
@@ -597,6 +621,51 @@
 .v2-article-share-btn:hover {
   border-color: var(--v2-frost-hover);
   color: var(--v2-muted);
+}
+
+/* ─── Mid-Article Contextual CTA ─────────────────────────── */
+.v2-article-mid-cta {
+  margin: 44px 0;
+  padding: 28px 30px;
+  border-radius: 14px;
+  border: 1px solid var(--v2-orange-border);
+  background: linear-gradient(155deg, rgba(255, 128, 31, 0.1), rgba(255, 255, 255, 0.02));
+}
+
+.v2-article-mid-cta-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--v2-orange);
+  margin-bottom: 8px;
+}
+
+.v2-article-mid-cta-title {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  color: var(--v2-text);
+  line-height: 1.25;
+  margin-bottom: 8px;
+}
+
+.v2-article-mid-cta-sub {
+  font-size: 15px !important;
+  line-height: 1.6 !important;
+  color: var(--v2-muted) !important;
+  margin-bottom: 20px !important;
+}
+
+.v2-article-mid-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.v2-article-mid-cta-actions a {
+  text-decoration: none;
 }
 
 /* ─── Article CTA ────────────────────────────────────────── */

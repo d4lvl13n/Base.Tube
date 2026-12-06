@@ -1,0 +1,139 @@
+/* Dedicated /pricing comparison table — resets global table styles from globals.css */
+
+.tableCard {
+  margin-top: 32px;
+  overflow-x: auto;
+  border: 1px solid var(--v2-frost);
+  border-radius: var(--v2-r-lg);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.table {
+  width: 100%;
+  min-width: 720px;
+  margin: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.table tr,
+.table tr:nth-child(even),
+.table tr:nth-child(odd) {
+  background-color: transparent;
+}
+
+.table :where(th, td) {
+  padding: 20px 22px;
+  text-align: left;
+  vertical-align: middle;
+  border: 0;
+  border-top: 1px solid rgba(214, 235, 253, 0.08);
+  background-color: transparent;
+  color: var(--v2-muted);
+}
+
+.table thead th {
+  padding: 15px 22px;
+  border-top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: var(--v2-dim);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.table tbody tr {
+  transition: background-color 0.16s ease;
+}
+
+.table tbody tr:hover {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.rowHighlight :where(th, td) {
+  background-color: rgba(255, 128, 31, 0.06);
+}
+
+.rowHighlight:hover :where(th, td) {
+  background-color: rgba(255, 128, 31, 0.09);
+}
+
+.productCell {
+  font-weight: 600;
+  color: var(--v2-text) !important;
+  white-space: nowrap;
+}
+
+.productBadge {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--v2-orange-border);
+  background: var(--v2-orange-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--v2-orange);
+  vertical-align: middle;
+}
+
+.priceCell {
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--v2-text) !important;
+}
+
+.priceFree {
+  color: #34d399 !important;
+}
+
+.priceAccent {
+  color: var(--v2-orange) !important;
+}
+
+.descCell {
+  color: var(--v2-muted);
+  max-width: 440px;
+}
+
+.actionCell {
+  white-space: nowrap;
+  text-align: right !important;
+}
+
+.actionLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--v2-frost);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--v2-text);
+  text-decoration: none;
+  transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+}
+
+.actionLink:hover {
+  border-color: var(--v2-orange-border);
+  background: var(--v2-orange-soft);
+  color: var(--v2-orange);
+}
+
+.rowHighlight .actionLink {
+  border-color: var(--v2-orange-border);
+  background: var(--v2-orange-soft);
+  color: var(--v2-orange);
+}
+
+.rowHighlight .actionLink:hover {
+  background: var(--v2-orange);
+  color: #000;
+}

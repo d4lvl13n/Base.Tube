@@ -74,7 +74,7 @@ export default function ComparePage({ page: p }: { page: ComparePageData }) {
                       <Link href="/">Home</Link>
                     </li>
                     <li>
-                      <Link href="/ai-thumbnails">AI thumbnails</Link>
+                      <Link href="/compare">Compare</Link>
                     </li>
                     <li aria-current="page">{p.crumb}</li>
                   </ol>
@@ -112,7 +112,7 @@ export default function ComparePage({ page: p }: { page: ComparePageData }) {
                   <span className={c.vsName}>{p.them}</span>
                   <div className={c.canvas}>
                     <span className={c.canvasSize}>1280 × 720</span>
-                    <span className={c.canvasHint}>Template · photo · text, placed by hand</span>
+                    <span className={c.canvasHint}>{p.themHint}</span>
                   </div>
                 </div>
                 <span className={c.vsBadge}>vs</span>
@@ -169,7 +169,7 @@ export default function ComparePage({ page: p }: { page: ComparePageData }) {
                   <tr role="row">
                     <td className={c.corner} role="cell" />
                     {[
-                      { who: p.them, sub: 'Design tool', wins: winsThem, us: false },
+                      { who: p.them, sub: p.themType, wins: winsThem, us: false },
                       { who: p.us, sub: 'AI thumbnail maker', wins: winsUs, us: true },
                     ].map((h) => (
                       <th key={h.who} scope="col" role="columnheader" className={`${c.head} ${h.us ? c.headUs : c.headThem}`}>

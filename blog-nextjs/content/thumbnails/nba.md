@@ -12,8 +12,8 @@ name: "NBA"
 updated: 2026-10-23
 published: 2026-10-23
 
-title: "NBA Thumbnail Ideas & Memes: {count} Basketball Examples"
-description: "{count} NBA & basketball YouTube thumbnail examples: highlights, crazy memes, clickbait arrows, and 5 layouts you can copy for higher CTR."
+title: "NBA Thumbnail Ideas: {count} Highlight & Breakdown Examples"
+description: "{count} original NBA YouTube thumbnail examples for highlights, breakdowns, trade reactions and 2K builds, with 5 proven layouts and color rules."
 h1: "NBA thumbnail ideas"
 h1Accent: "for highlights, breakdowns and memes."
 summary: "One athlete in mid-air, one word, team colours you invented: five layouts for basketball highlights, analysis, reactions and memes."

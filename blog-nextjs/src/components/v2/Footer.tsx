@@ -100,6 +100,7 @@ export default function Footer() {
           <ul className="v2-footer-links">
             <li><Link href="/ai-thumbnails">AI Thumbnails</Link></li>
             <li><Link href="/content-pass">Content Pass</Link></li>
+            <li><Link href="/pricing">Pricing</Link></li>
             <li>
               <Link href="/youtube-channel-audit">
                 Channel Audit <span className="v2-footer-tag">(free)</span>
@@ -151,7 +152,9 @@ export default function Footer() {
           <div className="v2-footer-col-title">Company</div>
           <ul className="v2-footer-links">
             <li><Link href="/blog">Blog</Link></li>
+            <li><Link href="/compare">Compare tools</Link></li>
             <li><Link href="/compare/canva-youtube-thumbnail">Canva vs AI thumbnails</Link></li>
+            <li><Link href="/compare/pikzels-alternative">Pikzels vs Base.Tube</Link></li>
             <li>
               <a href="https://base-tube.gitbook.io/base.tube-documentation" {...external}>
                 Docs

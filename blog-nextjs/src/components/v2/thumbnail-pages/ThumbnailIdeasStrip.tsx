@@ -34,10 +34,12 @@ const CURATED_STYLES = ['he-ate-them', 'nba', 'chess', 'cursed', 'mrbeast', 'cli
 
 const CURATED_TOOLS = [
   { href: '/youtube-channel-audit', label: 'Free channel audit' },
+  { href: '/pricing', label: 'Base.Tube pricing' },
+  { href: '/compare', label: 'Compare AI thumbnail makers' },
+  { href: '/compare/pikzels-alternative', label: 'Pikzels vs Base.Tube' },
   { href: '/compare/canva-youtube-thumbnail', label: 'Canva vs AI thumbnails' },
   { href: '/youtube-thumbnail-size', label: 'Thumbnail size guide' },
   { href: '/tools/youtube-thumbnail-preview', label: 'Thumbnail preview' },
-  { href: '/tools/youtube-thumbnail-tester', label: 'Thumbnail tester' },
   { href: '/creators/youtube', label: 'YouTube creators' },
 ];
 
