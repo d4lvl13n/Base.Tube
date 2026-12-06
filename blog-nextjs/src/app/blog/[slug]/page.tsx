@@ -17,7 +17,8 @@ import {
 
 // The root layout template appends " | Base.Tube" to every page title, so a post title
 // (or a Rank Math SEO title) must not carry the brand itself. Strip a trailing brand
-// suffix and Rank Math placeholders so the brand appears exactly once in <title>.
+// suffix and Rank Math placeholders, then cap the rendered <title> at 60 characters so
+// Google does not truncate it in SERP.
 function withoutBrand(title: string): string {
   const cleaned = title
     .replace(/\s*%sitename%\s*$/i, '')
@@ -25,6 +26,19 @@ function withoutBrand(title: string): string {
     .replace(/\s*[|\-–—]\s*Base\.?Tube(\s+Blog)?\s*$/i, '')
     .trim();
   return cleaned || title;
+}
+
+function fitSeoTitle(rawTitle: string): Metadata['title'] {
+  const title = withoutBrand(rawTitle);
+  if (`${title} | Base.Tube`.length <= 60) return title;
+  if (title.length <= 60) return { absolute: title };
+  // Drop a parenthetical suffix first if that brings the title within 60 chars.
+  const withoutParens = title.replace(/\s*\([^)]*\)\s*$/, '').trim();
+  if (withoutParens.length > 0 && withoutParens.length <= 60) return { absolute: withoutParens };
+  const cut = title.slice(0, 59);
+  const space = cut.lastIndexOf(' ');
+  const clipped = (space > 36 ? cut.slice(0, space) : cut).replace(/[\s,;:.–—-]+$/, '');
+  return { absolute: `${clipped}…` };
 }
 
 export async function generateStaticParams() {
@@ -58,7 +72,7 @@ export async function generateMetadata({
       ? seoDescription.slice(0, 155).trim() + '...'
       : seoDescription;
 
-  const pageTitle = withoutBrand(post.meta?.rank_math_title ? seoTitle : cleanTitle);
+  const pageTitle = fitSeoTitle(post.meta?.rank_math_title ? seoTitle : cleanTitle);
 
   return {
     title: pageTitle,
@@ -74,7 +88,7 @@ export async function generateMetadata({
       publishedTime: post.date,
       modifiedTime: post.modified,
       authors: ['Base.Tube Team'],
-      section: getCategories(post)[0]?.name || 'Web3',
+      section: getCategories(post)[0]?.name || 'Creator Economy',
       tags: getTags(post).map((t) => t.name),
       images: [
         {

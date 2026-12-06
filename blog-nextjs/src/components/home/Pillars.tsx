@@ -1,7 +1,6 @@
 import Link from 'next/link';
 import { getImageProps } from 'next/image';
 import { PenLine } from 'lucide-react';
-import { AUDIT_URL } from '@/components/ai-thumbnails/catalog';
 import { OnSeen, Reveal, RevealHeading } from './reveal';
 import { BUYERS, DEMO, PASS_VS_MEMBERSHIP } from './content';
 
@@ -173,9 +172,9 @@ const GROW = [
     text: 'Check size, crop, preview, variants, title length and the best frame before you publish. In your browser, nothing uploaded.',
   },
   {
-    href: AUDIT_URL,
+    href: '/youtube-channel-audit',
     name: 'Channel audit',
-    tag: 'beta',
+    tag: 'free',
     text: 'A review of your channel’s thumbnails and titles, with what to change first.',
   },
 ];

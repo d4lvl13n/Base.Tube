@@ -34,7 +34,7 @@ export default function BlogArticle({ post, slug }: BlogArticleProps) {
       ? tags
       : categories.length > 0
       ? categories
-      : [{ id: 1, name: 'Web3', slug: 'web3' }, { id: 2, name: 'Creator Economy', slug: 'creator-economy' }];
+      : [{ id: 1, name: 'YouTube', slug: 'youtube' }, { id: 2, name: 'Creator Economy', slug: 'creator-economy' }];
 
   // Cluster-aware CTA: match the post topic to the right funnel destination.
   const ctaHaystack = `${cleanTitle} ${categories.map((c) => c.name).join(' ')} ${tags

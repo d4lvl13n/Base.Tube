@@ -9,7 +9,8 @@ import './ai-thumbnails.css';
 export const revalidate = 3600;
 
 const PAGE_URL = 'https://base.tube/ai-thumbnails';
-const TITLE = 'AI YouTube Thumbnails in Your Channel Style';
+// 48 characters before " | Base.Tube" (60 characters rendered) — matches "AI YouTube Thumbnail Maker".
+const TITLE = 'AI YouTube Thumbnail Maker in Your Channel Style';
 const OG_ALT = 'AI Thumbnails by Base.Tube: example thumbnails made with AI Thumbnails';
 
 function describe(catalog: SubscriptionCatalog | null): string {
@@ -87,18 +88,27 @@ function structuredData(catalog: SubscriptionCatalog | null) {
       acceptedAnswer: { '@type': 'Answer', text: item.answer },
     })),
   };
-  return [application, faq];
+  const breadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Base.Tube', item: 'https://base.tube' },
+      { '@type': 'ListItem', position: 2, name: 'AI Thumbnails', item: PAGE_URL },
+    ],
+  };
+  return [application, faq, breadcrumb];
 }
 
 const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') });
 
 export default async function AiThumbnailsPage() {
   const [catalog, freeReviews] = await Promise.all([getCatalog(), getFreeReviewsPerDay()]);
-  const [application, faq] = structuredData(catalog);
+  const [application, faq, breadcrumb] = structuredData(catalog);
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(application)} />
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faq)} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(breadcrumb)} />
       <Landing catalog={catalog} freeReviews={freeReviews} />
     </>
   );

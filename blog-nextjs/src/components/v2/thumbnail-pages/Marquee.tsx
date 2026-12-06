@@ -10,14 +10,19 @@ export type { MarqueeItem };
  * Takes up to `perPage` real examples from each page, interleaved (one per page, then the next
  * one…) so a row never shows the same game twice in a row.
  */
-export function marqueeItems(pages: ThumbnailPage[], perPage: number): MarqueeItem[] {
+export function marqueeItems(pages: ThumbnailPage[], perPage: number, maxItems?: number): MarqueeItem[] {
   const lists = pages.map((p) =>
     realExamples(p)
       .slice(0, perPage)
       .map((g) => ({ src: g.src, alt: g.alt, href: `${BASE_PATH}/${p.slug}`, label: p.name })),
   );
   const out: MarqueeItem[] = [];
-  for (let i = 0; i < perPage; i++) for (const l of lists) if (l[i]) out.push(l[i]);
+  for (let i = 0; i < perPage; i++) {
+    for (const l of lists) {
+      if (l[i]) out.push(l[i]);
+      if (maxItems && out.length >= maxItems) return out;
+    }
+  }
   return out;
 }
 
@@ -29,11 +34,24 @@ export function splitRows(items: MarqueeItem[], n: number): MarqueeItem[][] {
 }
 
 /** Rows of drifting thumbnails, alternating direction, edges faded into the background. */
-export default function Marquee({ rows, reverse = false }: { rows: MarqueeItem[][]; reverse?: boolean }) {
+export default function Marquee({
+  rows,
+  reverse = false,
+  eagerCount = 0,
+}: {
+  rows: MarqueeItem[][];
+  reverse?: boolean;
+  eagerCount?: number;
+}) {
   return (
     <div className={m.marquee}>
       {rows.map((row, r) => (
-        <MarqueeRow key={r} items={row} direction={(r + (reverse ? 1 : 0)) % 2 ? -1 : 1} />
+        <MarqueeRow
+          key={r}
+          items={row}
+          direction={(r + (reverse ? 1 : 0)) % 2 ? -1 : 1}
+          eagerCount={r === 0 ? eagerCount : 0}
+        />
       ))}
     </div>
   );

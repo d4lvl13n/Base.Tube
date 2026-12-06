@@ -12,8 +12,8 @@ name: He Ate Them
 updated: 2026-10-26
 published: 2026-10-26
 
-title: "He Ate Them Thumbnail: Meme Meaning and {count} Examples"
-description: "What the he ate them thumbnail meme is, why it is black and white with red text, and {count} original horror-comedy examples to reuse."
+title: "He Ate Them Thumbnail Meme: {count} Examples, Font & Guide"
+description: "Origin and meaning of the He Ate Them thumbnail meme, the exact red-on-B&W font style, plus {count} original examples you can recreate in seconds."
 h1: "He ate them thumbnail"
 h1Accent: "black and white, red letters, zero context."
 summary: "A grainy black-and-white creature and three red words: the horror-comedy caption from fan-game meme culture."

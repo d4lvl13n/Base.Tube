@@ -20,7 +20,17 @@ export interface MarqueeItem {
  * It pauses while the pointer, a finger or the keyboard focus is on it, and does not move at
  * all for visitors who ask their device to reduce motion.
  */
-export default function MarqueeRow({ items, direction = 1, speed = 28 }: { items: MarqueeItem[]; direction?: 1 | -1; speed?: number }) {
+export default function MarqueeRow({
+  items,
+  direction = 1,
+  speed = 28,
+  eagerCount = 0,
+}: {
+  items: MarqueeItem[];
+  direction?: 1 | -1;
+  speed?: number;
+  eagerCount?: number;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const paused = useRef(false);
 
@@ -92,7 +102,14 @@ export default function MarqueeRow({ items, direction = 1, speed = 28 }: { items
             tabIndex={copy ? -1 : undefined}
             title={it.label}
           >
-            <Image src={it.src} alt={copy ? '' : it.alt} fill loading="eager" sizes="(max-width: 640px) 272px, (max-width: 1024px) 328px, 384px" className={m.img} />
+            <Image
+              src={it.src}
+              alt={copy ? '' : it.alt}
+              fill
+              loading={!copy && i < eagerCount ? 'eager' : 'lazy'}
+              sizes="(max-width: 640px) 272px, (max-width: 1024px) 328px, 384px"
+              className={m.img}
+            />
           </Link>
         );
       })}

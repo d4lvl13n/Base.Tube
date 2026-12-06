@@ -31,7 +31,7 @@ const fanSteps = [
   },
 ];
 
-const faqs = [
+export const CONTENT_PASS_FAQS = [
   {
     q: 'Isn\'t this just an NFT?',
     a: 'Content Passes use the same technology, but that\'s not the product. The product is a transferable membership with real utility — access to a creator\'s exclusive content. Fans buy with a credit card and never see a wallet unless they want one. The "NFT" part is invisible infrastructure.',
@@ -442,7 +442,7 @@ export default function ContentPassPage() {
               <h2 className="v2-cp-section-h2">The objections, answered.</h2>
             </ScrollReveal>
             <div className="v2-faq">
-              {faqs.map((item, i) => (
+              {CONTENT_PASS_FAQS.map((item, i) => (
                 <ScrollReveal key={i} delay={i * 35}>
                   <details className="v2-faq-item">
                     <summary className="v2-faq-q">{item.q}</summary>

@@ -80,6 +80,10 @@ export function loadContent(opts = {}) {
   const root = appRoot(opts.rootDir);
   const dir = path.join(root, 'content', 'thumbnails');
   const publicDir = path.join(root, 'public');
+  // At build time and in dev, public/thumbnails exists and every gallery file is checked.
+  // During Vercel ISR revalidation only content/thumbnails is traced (keeping the lambda small),
+  // so skip disk image checks when public/thumbnails is absent (already verified at build time).
+  const hasPublicThumbnails = fs.existsSync(path.join(publicDir, 'thumbnails'));
   /** @type {string[]} */
   let files = [];
   try {
@@ -99,7 +103,7 @@ export function loadContent(opts = {}) {
       continue;
     }
     const { page, issues } = normalizePage(parsed.data, parsed.body, { file, bodyStartLine: parsed.bodyStartLine });
-    if (page && fs.existsSync(publicDir)) issues.push(...checkGalleryFiles(page, publicDir));
+    if (page && hasPublicThumbnails) issues.push(...checkGalleryFiles(page, publicDir));
     pages.push({ file, slug: page?.slug ?? file.replace(/\.md$/, ''), page, issues, live: false });
   }
 

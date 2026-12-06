@@ -1,5 +1,8 @@
-import Script from 'next/script'
 import { WordPressPost, getCleanTitle, getCleanExcerpt, getFeaturedImageUrl, calculateReadingTime, getCategories, getTags, getISODate } from '@/lib/wordpress'
+
+// All structured data uses plain <script> tags so it is present in the initial server HTML
+// for search crawlers and AI engines (next/script only injects JSON-LD after hydration).
+const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') })
 
 interface ArticleStructuredDataProps {
   post: WordPressPost
@@ -71,13 +74,7 @@ export function ArticleStructuredData({ post, url }: ArticleStructuredDataProps)
     }
   }
 
-  return (
-    <Script
-      id="article-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  )
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 }
 
 interface BreadcrumbStructuredDataProps {
@@ -100,18 +97,8 @@ export function BreadcrumbStructuredData({ items }: BreadcrumbStructuredDataProp
     }))
   }
 
-  return (
-    <Script
-      id="breadcrumb-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  )
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 }
-
-// The site-wide Organization and WebSite schemas are plain <script> tags, so they are in the
-// server's HTML of every page (next/script only put them in the React payload).
-const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, '\\u003c') })
 
 // Organization Schema (for site-wide use). sameAs: only the accounts the footer links to and that
 // were checked to exist (30 September 2026).
@@ -143,7 +130,7 @@ export function OrganizationStructuredData() {
   return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 }
 
-// WebSite Schema with SearchAction (for site search rich results)
+// WebSite Schema (no SearchAction: /blog has no query search filter)
 export function WebSiteStructuredData() {
   const structuredData = {
     "@context": "https://schema.org",
@@ -155,14 +142,6 @@ export function WebSiteStructuredData() {
     "publisher": {
       "@type": "Organization",
       "name": "Base.Tube"
-    },
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": {
-        "@type": "EntryPoint",
-        "urlTemplate": "https://base.tube/blog?search={search_term_string}"
-      },
-      "query-input": "required name=search_term_string"
     }
   }
 
@@ -190,13 +169,7 @@ export function BlogStructuredData() {
     "isAccessibleForFree": true
   }
 
-  return (
-    <Script
-      id="blog-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  )
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 }
 
 // ItemList Schema for blog post listings (helps with carousel rich results)
@@ -209,7 +182,7 @@ export function BlogPostListStructuredData({ posts }: BlogPostListStructuredData
     "@context": "https://schema.org",
     "@type": "ItemList",
     "name": "Latest Articles from Base.Tube",
-    "description": "Recent blog posts about Web3, content creation, and digital storytelling",
+    "description": "Guides, tools, and trends for YouTube creators: thumbnails, CTR, monetization, and channel growth",
     "numberOfItems": posts.length,
     "itemListElement": posts.slice(0, 10).map((post, index) => ({
       "@type": "ListItem",
@@ -219,12 +192,6 @@ export function BlogPostListStructuredData({ posts }: BlogPostListStructuredData
     }))
   }
 
-  return (
-    <Script
-      id="blog-list-structured-data"
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  )
+  return <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structuredData)} />
 }
 

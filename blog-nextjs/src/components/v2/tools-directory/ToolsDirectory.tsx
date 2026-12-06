@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import s from './ToolsDirectory.module.css';
 
-const TOOLS = [
+export const TOOLS = [
   {
     href: '/youtube-thumbnail-size',
     name: 'Thumbnail size checker',

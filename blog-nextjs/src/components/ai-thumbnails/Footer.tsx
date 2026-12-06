@@ -1,12 +1,12 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { AUDIT_URL, CREATOR_HUB_URL, PRICING_URL, PRIVACY_URL, REFUND_URL, STUDIO_URL, TERMS_URL } from './catalog';
+import { REFUND_URL, STUDIO_URL } from './catalog';
 import { LOGO_SRC } from './content';
 
 const footerLink = 'block text-sm text-zinc-400 transition-colors hover:text-white';
 const socialLink = 'text-sm text-zinc-500 transition-colors hover:text-white';
 
-/** Product, company and support links (the app's landing footer; the app's pages are linked on beta.base.tube). */
+/** Product, resources and support links (keeps SEO links on base.tube; app links stay on beta.base.tube). */
 export default function Footer() {
   return (
     <footer className="border-t border-white/[0.06] py-16">
@@ -26,51 +26,60 @@ export default function Footer() {
           <nav aria-label="Product">
             <p className="mb-4 text-sm font-semibold text-white">Product</p>
             <div className="space-y-2.5">
-              <a href={PRICING_URL} className={footerLink}>
+              <a href="#pricing" className={footerLink}>
                 Pricing
               </a>
-              <a href={AUDIT_URL} className={footerLink}>
-                Thumbnail review
-              </a>
+              <Link href="/youtube-channel-audit" className={footerLink}>
+                Free channel audit
+              </Link>
               <a href={STUDIO_URL} className={footerLink}>
                 Studio
               </a>
-              <a href="#features" className={footerLink}>
-                Features
-              </a>
+              <Link href="/tools" className={footerLink}>
+                Free YouTube tools
+              </Link>
+              <Link href="/content-pass" className={footerLink}>
+                Content Pass
+              </Link>
             </div>
           </nav>
 
-          <nav aria-label="Company">
-            <p className="mb-4 text-sm font-semibold text-white">Company</p>
+          <nav aria-label="Resources">
+            <p className="mb-4 text-sm font-semibold text-white">Resources</p>
             <div className="space-y-2.5">
-              <Link href="/" className={footerLink}>
-                Base.Tube Platform
+              <Link href="/thumbnails" className={footerLink}>
+                Thumbnail ideas
               </Link>
-              <a href={CREATOR_HUB_URL} className={footerLink}>
-                Creator Hub
-              </a>
-              <Link href="/" className={footerLink}>
-                About Us
+              <Link href="/thumbnails/gaming" className={footerLink}>
+                Gaming thumbnails
               </Link>
-              <a href="mailto:support@base.tube" className={footerLink}>
-                Contact
-              </a>
+              <Link href="/compare/canva-youtube-thumbnail" className={footerLink}>
+                Canva vs AI thumbnails
+              </Link>
+              <Link href="/creators/youtube" className={footerLink}>
+                YouTube creators
+              </Link>
+              <Link href="/blog" className={footerLink}>
+                Blog
+              </Link>
             </div>
           </nav>
 
           <nav aria-label="Support">
             <p className="mb-4 text-sm font-semibold text-white">Support</p>
             <div className="space-y-2.5">
+              <Link href="/" className={footerLink}>
+                Base.Tube Platform
+              </Link>
               <a href="mailto:support@base.tube" className={footerLink}>
-                Help Center
+                Contact
               </a>
-              <a href={PRIVACY_URL} className={footerLink}>
+              <Link href="/privacy-policy" className={footerLink}>
                 Privacy Policy
-              </a>
-              <a href={TERMS_URL} className={footerLink}>
+              </Link>
+              <Link href="/terms-and-conditions" className={footerLink}>
                 Terms of Service
-              </a>
+              </Link>
               <a href={REFUND_URL} className={footerLink}>
                 Refund Policy
               </a>

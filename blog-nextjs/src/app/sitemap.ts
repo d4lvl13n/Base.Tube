@@ -8,23 +8,43 @@ import { BACKGROUNDS } from '@/components/v2/thumbnail-backgrounds/backgrounds'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://base.tube'
 
-  // Static pages
+  // Fetch all blog posts dynamically from WordPress first so /blog gets the latest post date.
+  let blogPosts: MetadataRoute.Sitemap = []
+  let latestBlogDate = new Date('2026-09-29')
+
+  try {
+    const posts = await getAllPosts()
+    blogPosts = posts.map((post) => ({
+      url: `${baseUrl}/blog/${post.slug}`,
+      lastModified: new Date(post.modified || post.date),
+      changeFrequency: 'monthly' as const,
+      priority: 0.6,
+    }))
+    if (posts.length > 0) {
+      const latestTs = Math.max(...posts.map((p) => new Date(p.modified || p.date).getTime()))
+      if (Number.isFinite(latestTs)) latestBlogDate = new Date(latestTs)
+    }
+  } catch (error) {
+    console.error('Error fetching posts for sitemap:', error)
+  }
+
+  // Static pages (explicit dates: never new Date(), which causes search engines to ignore lastmod)
   const staticPages: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: new Date('2026-11-13'),
       changeFrequency: 'weekly',
       priority: 1,
     },
     {
       url: `${baseUrl}/content-pass`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-10-26'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/ai-thumbnails`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-11-13'),
       changeFrequency: 'weekly',
       priority: 0.9,
     },
@@ -36,13 +56,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     {
       url: `${baseUrl}/tools`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-10-26'),
       changeFrequency: 'weekly',
       priority: 0.8,
     },
     {
       url: `${baseUrl}/tools/ctr-optimizer`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-10-26'),
       changeFrequency: 'monthly',
       priority: 0.7,
     },
@@ -121,38 +141,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : []),
     {
       url: `${baseUrl}/blog`,
-      lastModified: new Date(),
+      lastModified: latestBlogDate,
       changeFrequency: 'daily',
       priority: 0.9,
     },
     {
       url: `${baseUrl}/privacy-policy`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-12-06'),
       changeFrequency: 'yearly',
       priority: 0.2,
     },
     {
       url: `${baseUrl}/terms-and-conditions`,
-      lastModified: new Date(),
+      lastModified: new Date('2026-04-14'),
       changeFrequency: 'yearly',
       priority: 0.2,
     },
   ]
-
-  // Fetch all blog posts dynamically from WordPress
-  let blogPosts: MetadataRoute.Sitemap = []
-
-  try {
-    const posts = await getAllPosts()
-    blogPosts = posts.map((post) => ({
-      url: `${baseUrl}/blog/${post.slug}`,
-      lastModified: new Date(post.modified || post.date),
-      changeFrequency: 'monthly' as const,
-      priority: 0.6,
-    }))
-  } catch (error) {
-    console.error('Error fetching posts for sitemap:', error)
-  }
 
   // /thumbnails hub + niche pages: only pages that are published AND complete
   // (enough gallery images, no placeholders...). Drafts are never listed.

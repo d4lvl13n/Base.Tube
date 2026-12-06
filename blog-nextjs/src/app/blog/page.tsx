@@ -1,6 +1,13 @@
 import { Metadata } from 'next';
-import { getAllPosts } from '@/lib/wordpress';
-import BlogList from '@/components/v2/blog/BlogList';
+import {
+  getAllPosts,
+  getCleanTitle,
+  getCleanExcerpt,
+  getFeaturedImageUrl,
+  formatDate,
+  getCategories,
+} from '@/lib/wordpress';
+import BlogList, { type BlogListItem } from '@/components/v2/blog/BlogList';
 import { BlogStructuredData, BlogPostListStructuredData } from '@/components/seo/StructuredData';
 
 export const metadata: Metadata = {
@@ -53,18 +60,23 @@ export const metadata: Metadata = {
 export default async function BlogV2Page() {
   const posts = await getAllPosts();
 
-  // Strip heavy content from posts for the listing page —
-  // cards only need title, slug, date, excerpt, and featured image.
-  const lightPosts = posts.map((post) => ({
-    ...post,
-    content: { rendered: '', protected: false },
+  // Pass only card fields to the client component: keeps WordPress _embedded/_links JSON
+  // (~300 KB) out of the serialized RSC flight payload.
+  const listPosts: BlogListItem[] = posts.map((post) => ({
+    id: post.id,
+    slug: post.slug,
+    title: getCleanTitle(post),
+    excerpt: getCleanExcerpt(post),
+    formattedDate: formatDate(post.date),
+    featuredImage: getFeaturedImageUrl(post),
+    category: getCategories(post)[0]?.name ?? null,
   }));
 
   return (
     <>
       <BlogStructuredData />
-      <BlogPostListStructuredData posts={lightPosts} />
-      <BlogList posts={lightPosts} />
+      <BlogPostListStructuredData posts={posts} />
+      <BlogList posts={listPosts} />
     </>
   );
 }

@@ -283,7 +283,7 @@ export function getTags(post: WordPressPost): Array<{ id: number; name: string; 
 
 // Helper function to generate dynamic keywords from post content
 export function generateKeywords(post: WordPressPost): string {
-  const baseKeywords = ['Base.Tube', 'Web3', 'video sharing', 'content creation'];
+  const baseKeywords = ['Base.Tube', 'YouTube', 'creator economy', 'content creation'];
   
   // Add categories as keywords
   const categories = getCategories(post);

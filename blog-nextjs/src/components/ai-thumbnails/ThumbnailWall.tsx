@@ -13,8 +13,12 @@ function rotate<T>(list: readonly T[], by: number): T[] {
  * The wall of thumbnails drifting on a tilted plane (behind the final call to action).
  * Each row is its set twice so the loop is seamless; decorative, hidden from screen readers.
  */
+const WALL_ITEMS_PER_ROW = 10;
+
 export default function ThumbnailWall({ rows = 4, lazy = false, className = '' }: { rows?: number; lazy?: boolean; className?: string }) {
-  const lines: ExampleThumbnail[][] = Array.from({ length: rows }, (_, row) => rotate(EXAMPLE_THUMBNAILS, (row * 5) % EXAMPLE_THUMBNAILS.length));
+  const lines: ExampleThumbnail[][] = Array.from({ length: rows }, (_, row) =>
+    rotate(EXAMPLE_THUMBNAILS, (row * 5) % EXAMPLE_THUMBNAILS.length).slice(0, WALL_ITEMS_PER_ROW),
+  );
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
       <div className="lp-wall-plane absolute inset-x-[-20%] top-[-10%] flex flex-col gap-4">

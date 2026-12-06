@@ -15,7 +15,7 @@ export default function PrivacyPolicyPage() {
       <NavBar />
       <main className="v2-legal-page">
         <div className="v2-legal-container">
-          <span className="v2-legal-updated">Effective April 14, 2026</span>
+          <span className="v2-legal-updated">Effective December 6, 2026</span>
           <h1>Privacy Policy</h1>
 
           <section>
@@ -46,13 +46,16 @@ export default function PrivacyPolicyPage() {
               Blockchain transactions are public by design. Wallet addresses associated with pass purchases
               or resales are visible on-chain. We do not control or have the ability to delete on-chain data.
             </p>
-            <h3>Usage and analytics</h3>
+            <h3>Usage, analytics, and attribution</h3>
             <p>
-              We collect anonymized usage data including IP addresses, browser type, pages visited, and
-              interaction patterns. This data is used for analytics and service improvement. IP addresses
-              are not linked to individual user accounts.
+              We collect usage data including IP addresses, browser type, pages visited, referral sources,
+              and interaction patterns to improve the platform and measure marketing performance.
             </p>
-            <p>We use Vercel Analytics for aggregated, privacy-friendly website analytics.</p>
+            <p>
+              We use Vercel Analytics and Google Analytics (GA4) for website analytics, as well as
+              conversion measurement pixels from Meta and X (Twitter) to attribute trials and purchases
+              to our ad campaigns.
+            </p>
           </section>
 
           <section>
@@ -62,10 +65,11 @@ export default function PrivacyPolicyPage() {
               <li>To process payments and payouts</li>
               <li>To verify YouTube channel ownership</li>
               <li>To communicate with you about your account, transactions, and platform updates</li>
-              <li>To improve the platform based on aggregated, anonymized usage patterns</li>
+              <li>To improve the platform based on aggregated usage patterns</li>
+              <li>To measure campaign performance and attribute sign-ups or trials</li>
               <li>To prevent fraud, abuse, and unauthorized access</li>
             </ul>
-            <p>We do not sell your personal data to third parties. We do not use your data for advertising.</p>
+            <p>We do not sell your personal data to third parties.</p>
           </section>
 
           <section>
@@ -73,7 +77,8 @@ export default function PrivacyPolicyPage() {
             <p>We share data only with the following categories of third parties, and only as necessary:</p>
             <ul>
               <li><strong>Stripe</strong> — payment processing</li>
-              <li><strong>Google/YouTube</strong> — channel verification via OAuth</li>
+              <li><strong>Google / YouTube</strong> — channel verification via OAuth and website analytics (GA4)</li>
+              <li><strong>Meta &amp; X (Twitter)</strong> — ad conversion measurement and attribution</li>
               <li><strong>Vercel</strong> — website hosting and analytics</li>
               <li><strong>Hetzner</strong> — server infrastructure (EU-based)</li>
             </ul>
@@ -121,8 +126,10 @@ export default function PrivacyPolicyPage() {
           <section>
             <h2>8. Cookies</h2>
             <p>
-              We use essential cookies required for the platform to function (authentication, session management).
-              We do not use advertising or third-party tracking cookies.
+              We use essential cookies required for the platform to function (authentication, session management),
+              analytics cookies (Google Analytics), and attribution cookies from Meta (<code>_fbp</code>, <code>_fbc</code>)
+              and X (<code>_twclid</code>) to measure ad conversions. You can block or clear non-essential cookies
+              through your browser settings.
             </p>
           </section>
 

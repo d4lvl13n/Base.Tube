@@ -47,7 +47,10 @@ function text(raw: Record<string, unknown>, key: string, file: string, where = k
 function image(raw: Record<string, unknown>, key: string, channel: string, file: string, where = key): string {
   const src = text(raw, key, file, where);
   if (!src.startsWith(`/for/${channel}/`)) fail(file, where, `must start with /for/${channel}/`);
-  if (!fs.existsSync(path.join(process.cwd(), 'public', src))) fail(file, where, `points to a missing file: public${src}`);
+  // Verified at build time and in dev; skip at ISR runtime when public/for is served from CDN.
+  if (fs.existsSync(path.join(process.cwd(), 'public', 'for')) && !fs.existsSync(path.join(process.cwd(), 'public', src))) {
+    fail(file, where, `points to a missing file: public${src}`);
+  }
   return src;
 }
 

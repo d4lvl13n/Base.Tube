@@ -124,7 +124,7 @@ export default function GamingHubPage({ pages, isLive }: { pages: ThumbnailPage[
               title="Every game, one look at a time"
               sub="Thumbnails generated with Base.Tube in each game's own style. Open one to see the layouts behind it."
             />
-            <Marquee rows={splitRows(marqueeItems(pages, 6), 2)} />
+            <Marquee rows={splitRows(marqueeItems(pages, 1, 22), 2)} eagerCount={4} />
           </section>
         )}
 

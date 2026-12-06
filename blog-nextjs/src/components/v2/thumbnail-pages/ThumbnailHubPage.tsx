@@ -103,7 +103,7 @@ export default function ThumbnailHubPage({ loaded, pages }: { loaded: LoadedHub;
               title="See what Base.Tube makes"
               sub="Thumbnails generated with Base.Tube for each game, creator style and video genre. Open one to see the full guide."
             />
-            <Marquee rows={splitRows(marqueeItems(pages, 3), 2)} />
+            <Marquee rows={splitRows(marqueeItems(pages, 1, 24), 2)} eagerCount={4} />
           </section>
         )}
 
@@ -177,7 +177,7 @@ export default function ThumbnailHubPage({ loaded, pages }: { loaded: LoadedHub;
                   )}
                 </ul>
               </div>
-              <Marquee rows={[marqueeItems(g.pages, g.category === 'game' ? 2 : 3)]} reverse={gi % 2 === 1} />
+              <Marquee rows={[marqueeItems(g.pages, 1, 14)]} reverse={gi % 2 === 1} />
             </section>
           </div>
         ))}

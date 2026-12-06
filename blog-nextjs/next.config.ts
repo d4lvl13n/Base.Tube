@@ -1,6 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Include markdown/JSON content files read at ISR runtime (revalidate = 3600) in Vercel's
+  // serverless trace so /thumbnails/[slug] and /for/[channel] never 404 after revalidation.
+  outputFileTracingIncludes: {
+    '/thumbnails/\\[slug\\]': ['./content/thumbnails/**/*'],
+    '/for/\\[channel\\]': ['./content/for/**/*'],
+  },
   images: {
     remotePatterns: [
       {
@@ -32,6 +38,12 @@ const nextConfig: NextConfig = {
       { source: '/waiting.html', destination: '/ai-thumbnails', permanent: true },
       { source: '/Blogpost/tik-tok-growth.html', destination: '/blog/youtube-vs-tiktok-vs-instagram-what-actually-paid', permanent: true },
       { source: '/Blogpost/:path*', destination: '/blog', permanent: true },
+      // Retired blog posts still indexed / receiving impressions in Google Search Console.
+      { source: '/blog/5-free-low-cost-video-editing-tools-for', destination: '/blog', permanent: true },
+      { source: '/blog/canon-r50v-vs-sony-zv-e10-vs-nikon', destination: '/blog', permanent: true },
+      { source: '/blog/daws-for-creators-in-2025-ableton-logic-pro', destination: '/blog', permanent: true },
+      { source: '/blog/the-creator-economy-landscape-report-15-tools-that', destination: '/tools', permanent: true },
+      { source: '/blog/ai-creator-economy-2025-15-ai-tools-shaking', destination: '/blog/11-best-ai-video-thumbnail-generators-for-creators', permanent: true },
     ];
   },
 };

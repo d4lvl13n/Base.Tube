@@ -10,8 +10,8 @@ name: Roblox
 updated: 2026-10-23
 published: 2026-10-23
 
-title: "Roblox Thumbnail Ideas: {count} Examples and Size Guide"
-description: "{count} Roblox YouTube thumbnail examples in 5 layouts, plus the right size for YouTube and for Roblox game thumbnails and icons."
+title: "Roblox Thumbnail Ideas: {count} Examples, Layouts & Size"
+description: "{count} Roblox YouTube thumbnail examples in 5 layouts, plus the exact Roblox thumbnail size for YouTube videos (1280x720) and Roblox games."
 h1: "Roblox thumbnail ideas"
 h1Accent: "for tycoons, horror and noob-to-pro videos."
 summary: "Real Roblox avatars, one idea you get in a second and up to three loud words: five layouts for Roblox videos."

@@ -11,8 +11,8 @@ name: "Chess"
 updated: 2026-10-23
 published: 2026-10-23
 
-title: "Chess Thumbnail Ideas: {count} Examples, Layouts and Memes"
-description: "{count} original chess thumbnail examples: brilliant moves, blunders, rating battles, opening traps and memes, with the board, arrow and text rules."
+title: "Chess Thumbnail Ideas & Memes: {count} YouTube Examples"
+description: "{count} chess YouTube thumbnail examples: brilliant !! moves, ?? blunders, opening traps and funny memes, plus board crop and arrow rules."
 h1: "Chess thumbnail ideas"
 h1Accent: "with boards that read at phone size."
 summary: "A shocked face, a board, an arrow and a '!!' or '??': five layouts for brilliant moves, blunders, rating battles, traps and memes."

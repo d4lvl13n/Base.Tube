@@ -11,8 +11,8 @@ name: Cursed
 updated: 2026-10-26
 published: 2026-10-26
 
-title: "Cursed Thumbnail Ideas: {count} Examples That Feel Wrong"
-description: "What makes a cursed thumbnail: ordinary scenes that feel wrong, flash photos, odd objects in odd places. {count} original examples and 4 layouts."
+title: "Cursed YouTube Thumbnails: {count} Weird Examples & Ideas"
+description: "{count} original cursed YouTube thumbnail examples and 4 layouts: flash photos, unsettling objects, and the rules that make viewers click."
 h1: "Cursed thumbnail ideas"
 h1Accent: "ordinary, but something is very wrong."
 summary: "A normal photo with one detail that feels wrong, shot with harsh flash: the cursed image look, made for YouTube."

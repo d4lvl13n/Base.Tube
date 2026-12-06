@@ -1,36 +1,26 @@
-'use client';
-import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
 import NavBar from '@/components/v2/NavBar';
 import Footer from '@/components/v2/Footer';
 import ThumbnailIdeasStrip from '@/components/v2/thumbnail-pages/ThumbnailIdeasStrip';
-import {
-  WordPressPost,
-  getFeaturedImageUrl,
-  getCleanTitle,
-  getCleanExcerpt,
-  formatDate,
-  getCategories,
-} from '@/lib/wordpress';
 
-const POSTS_PER_PAGE = 12;
+export interface BlogListItem {
+  id: number;
+  slug: string;
+  title: string;
+  excerpt: string;
+  formattedDate: string;
+  featuredImage: string;
+  category: string | null;
+}
 
 interface BlogListProps {
-  posts: WordPressPost[];
+  posts: BlogListItem[];
 }
 
 export default function BlogList({ posts }: BlogListProps) {
-  const [visibleCount, setVisibleCount] = useState(POSTS_PER_PAGE);
-
   const featuredPost = posts[0] ?? null;
-  const gridPosts = posts.slice(1, visibleCount + 1);
-  const hasMore = visibleCount + 1 < posts.length;
-
-  const handleLoadMore = () => {
-    setVisibleCount((prev) => prev + POSTS_PER_PAGE);
-  };
+  const gridPosts = posts.slice(1);
 
   return (
     <div className="v2-root">
@@ -58,16 +48,12 @@ export default function BlogList({ posts }: BlogListProps) {
         {/* Featured Post */}
         {featuredPost && (
           <div className="v2-container">
-            <motion.div
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
-            >
+            <div>
               <Link href={`/blog/${featuredPost.slug}`} className="v2-blog-feat">
                 <div className="v2-blog-feat-img">
                   <Image
-                    src={getFeaturedImageUrl(featuredPost)}
-                    alt={getCleanTitle(featuredPost)}
+                    src={featuredPost.featuredImage}
+                    alt={featuredPost.title}
                     fill
                     className="v2-blog-feat-img-el"
                     priority
@@ -77,85 +63,61 @@ export default function BlogList({ posts }: BlogListProps) {
                 <div className="v2-blog-feat-overlay" />
                 <div className="v2-blog-feat-body">
                   <div className="v2-blog-feat-eyebrow">
-                    {getCategories(featuredPost)[0]?.name ?? 'Featured'}
+                    {featuredPost.category ?? 'Featured'}
                   </div>
                   <div className="v2-blog-feat-title">
-                    {getCleanTitle(featuredPost)}
+                    {featuredPost.title}
                   </div>
                   <div className="v2-blog-feat-excerpt">
-                    {getCleanExcerpt(featuredPost).slice(0, 160)}
-                    {getCleanExcerpt(featuredPost).length > 160 ? '…' : ''}
+                    {featuredPost.excerpt.slice(0, 160)}
+                    {featuredPost.excerpt.length > 160 ? '…' : ''}
                   </div>
                   <div className="v2-blog-feat-meta">
-                    <span>{formatDate(featuredPost.date)}</span>
+                    <span>{featuredPost.formattedDate}</span>
                   </div>
                 </div>
               </Link>
-            </motion.div>
+            </div>
           </div>
         )}
 
-        {/* Post Grid */}
+        {/* Post Grid — all posts rendered in SSR HTML so older articles are never hidden behind JS pagination */}
         <section className="v2-blog-grid-section">
           <div className="v2-container">
             <div className="v2-blog-grid">
-              {gridPosts.map((post, i) => {
-                const categories = getCategories(post);
-                const excerpt = getCleanExcerpt(post);
-
-                return (
-                  <motion.div
-                    key={post.id}
-                    className="v2-blog-card"
-                    initial={{ opacity: 0, y: 12 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    transition={{
-                      duration: 0.4,
-                      delay: (i % 3) * 0.07,
-                      ease: [0.16, 1, 0.3, 1],
-                    }}
-                  >
-                    <Link href={`/blog/${post.slug}`} className="v2-blog-card-link">
-                      <div className="v2-blog-card-img-wrap">
-                        <Image
-                          src={getFeaturedImageUrl(post)}
-                          alt={getCleanTitle(post)}
-                          fill
-                          className="v2-blog-card-img-el"
-                          sizes="(max-width: 560px) 100vw, (max-width: 768px) 50vw, 33vw"
-                        />
+              {gridPosts.map((post) => (
+                <article key={post.id} className="v2-blog-card">
+                  <Link href={`/blog/${post.slug}`} className="v2-blog-card-link">
+                    <div className="v2-blog-card-img-wrap">
+                      <Image
+                        src={post.featuredImage}
+                        alt={post.title}
+                        fill
+                        className="v2-blog-card-img-el"
+                        sizes="(max-width: 560px) 100vw, (max-width: 768px) 50vw, 33vw"
+                      />
+                    </div>
+                    <div className="v2-blog-card-body">
+                      {post.category && (
+                        <span className="v2-blog-card-cat">
+                          {post.category}
+                        </span>
+                      )}
+                      <h2 className="v2-blog-card-title">
+                        {post.title}
+                      </h2>
+                      <div className="v2-blog-card-excerpt">
+                        {post.excerpt.slice(0, 100)}
+                        {post.excerpt.length > 100 ? '…' : ''}
                       </div>
-                      <div className="v2-blog-card-body">
-                        {categories.length > 0 && (
-                          <span className="v2-blog-card-cat">
-                            {categories[0].name}
-                          </span>
-                        )}
-                        <div className="v2-blog-card-title">
-                          {getCleanTitle(post)}
-                        </div>
-                        <div className="v2-blog-card-excerpt">
-                          {excerpt.slice(0, 100)}
-                          {excerpt.length > 100 ? '…' : ''}
-                        </div>
-                        <div className="v2-blog-card-meta">
-                          <span>{formatDate(post.date)}</span>
-                        </div>
+                      <div className="v2-blog-card-meta">
+                        <span>{post.formattedDate}</span>
                       </div>
-                    </Link>
-                  </motion.div>
-                );
-              })}
+                    </div>
+                  </Link>
+                </article>
+              ))}
             </div>
-
-            {hasMore && (
-              <div className="v2-blog-load-more">
-                <button className="v2-btn v2-btn-ghost" onClick={handleLoadMore}>
-                  Load more articles
-                </button>
-              </div>
-            )}
           </div>
         </section>
 

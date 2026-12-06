@@ -31,7 +31,7 @@ export async function GET() {
   <channel>
     <title>Base.Tube Insights</title>
     <link>${baseUrl}/blog</link>
-    <description>Exploring the Future of Web3 Video Sharing. Discover insights about decentralized content creation, NFTs, and the future of digital storytelling.</description>
+    <description>Guides, tools, and trends for YouTube, TikTok, and Instagram creators. Monetization strategies, AI workflows, and thumbnail packaging.</description>
     <language>en-US</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <pubDate>${posts.length > 0 ? new Date(posts[0].date).toUTCString() : new Date().toUTCString()}</pubDate>

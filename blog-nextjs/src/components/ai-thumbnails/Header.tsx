@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { AUDIT_URL, SIGN_IN_URL, type StartOffer } from './catalog';
+import { SIGN_IN_URL, type StartOffer } from './catalog';
 import { StartOfferButton } from './Buttons';
 import { LOGO_SRC } from './content';
 import HeaderShell from './HeaderShell';
@@ -30,9 +30,9 @@ export default function Header({ offer }: { offer: StartOffer }) {
           <a href="#pricing" className={`${link} hidden md:inline`}>
             Pricing
           </a>
-          <a href={AUDIT_URL} className={`${link} hidden md:inline`}>
-            Free review
-          </a>
+          <Link href="/youtube-channel-audit" className={`${link} hidden md:inline`}>
+            Free audit
+          </Link>
           <a href={SIGN_IN_URL} className={link}>
             Log in
           </a>

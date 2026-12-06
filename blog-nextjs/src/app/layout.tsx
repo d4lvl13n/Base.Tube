@@ -62,7 +62,6 @@ export const metadata: Metadata = {
     },
   },
   alternates: {
-    canonical: "https://base.tube",
     types: {
       'application/rss+xml': 'https://base.tube/feed.xml',
     },
