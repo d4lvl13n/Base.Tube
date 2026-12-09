@@ -52,27 +52,26 @@ function StudioSketch() {
   );
 }
 
-/** The free tools, short enough to take in at a glance: what it is, what it costs, a few names. */
+/** The free tools, in plain words: what each does and where it starts. */
 const FREE = [
   {
     href: '/tools',
     name: 'Free browser tools',
-    tag: '$0 · no account',
-    text: 'Check a thumbnail before you publish.',
-    chips: ['Size checker', 'Feed preview', 'A/B tester', 'Title checker'],
+    text: 'Check a thumbnail before you publish: size, feed preview, A/B test, title length and 6 more. No account, nothing uploaded.',
+    action: 'Open the tools',
   },
   {
     href: '/youtube-channel-audit',
     name: 'Channel audit',
-    tag: 'Free in beta',
-    text: 'What to fix first on your channel’s thumbnails and titles.',
-    chips: null,
+    text: 'A review of your channel’s thumbnails and titles, with what to fix first. Free during the beta.',
+    action: 'Audit my channel',
   },
 ];
 
 /**
  * The tools a creator can use today (the "#tools" anchor). AI Thumbnails leads, large, with its own
- * way into the app (the free trial); the free tools follow as two short cards.
+ * way into the app (the free trial). The free tools follow as one ruled row: a large $0 in the
+ * page's figure style, then the two tools side by side. No boxes.
  */
 export default function Tools({ offer }: { offer: HomeOffer }) {
   return (
@@ -83,8 +82,8 @@ export default function Tools({ offer }: { offer: HomeOffer }) {
         <article className="hp-way hp-pillar hp-lead-tool">
           <Reveal className="hp-way-text">
             <p className="hp-tool-eyebrow">
-              AI Thumbnails
-              {offer.trialDays && <span className="hp-tag hp-tag--on">{offer.trialDays}-day free trial</span>}
+              <span className="hp-tool-eyebrow-name">AI Thumbnails</span>
+              {offer.trialDays ? ` · ${offer.trialDays}-day free trial` : ''}
             </p>
             <h3 className="hp-h3">Three thumbnail ideas for every video.</h3>
             <p className="hp-way-lead">With your face and your channel’s style. Change any of them in one sentence.</p>
@@ -116,30 +115,21 @@ export default function Tools({ offer }: { offer: HomeOffer }) {
           </Reveal>
         </article>
 
-        <div className="hp-free">
+        <Reveal y={16} className="hp-free">
+          <div className="hp-free-price">
+            <p className="hp-figure">$0</p>
+            <p className="hp-free-note">Two tools, free to use today.</p>
+          </div>
           {FREE.map((tool) => (
-            <Link key={tool.name} href={tool.href} className="hp-free-card">
-              <span className="hp-free-head">
-                <span className="hp-free-name">{tool.name}</span>
-                <span className="hp-tag">{tool.tag}</span>
-              </span>
-              <span className="hp-free-text">{tool.text}</span>
-              {tool.chips && (
-                <span className="hp-chips">
-                  {tool.chips.map((chip) => (
-                    <span key={chip} className="hp-chip">
-                      {chip}
-                    </span>
-                  ))}
-                  <span className="hp-chip hp-chip--more">+6 more</span>
-                </span>
-              )}
-              <span className="hp-free-go" aria-hidden="true">
-                →
-              </span>
-            </Link>
+            <div key={tool.name} className="hp-free-item">
+              <h3 className="hp-free-name">{tool.name}</h3>
+              <p className="hp-free-text">{tool.text}</p>
+              <Link href={tool.href} className="hp-link hp-free-link">
+                {tool.action}
+              </Link>
+            </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

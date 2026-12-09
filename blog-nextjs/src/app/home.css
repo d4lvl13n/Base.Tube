@@ -1099,21 +1099,15 @@ body:has(.v2-root.hp) {
 }
 
 
-/* ---- Tools: AI Thumbnails leads, the free tools follow as two cards --------------------------- */
+/* ---- Tools: AI Thumbnails leads; the free tools follow as one ruled row, no boxes ------------- */
 
 .hp .hp-tool-eyebrow {
-  display: flex;
-  align-items: center;
-  gap: 4px;
   margin-bottom: 14px;
   font-size: 15px;
-  font-weight: 600;
-  color: var(--hp-orange-light);
+  font-weight: 500;
+  color: var(--hp-muted);
 }
-.hp .hp-tag--on {
-  border-color: rgba(255, 154, 60, 0.5);
-  color: var(--hp-orange-light);
-}
+.hp .hp-tool-eyebrow-name { font-weight: 600; color: var(--hp-orange-light); }
 .hp .hp-lead-tool .hp-way-lead { max-width: 36ch; }
 .hp .hp-lead-actions { margin-top: 28px; }
 .hp .hp-lead-price {
@@ -1122,50 +1116,47 @@ body:has(.v2-root.hp) {
   color: var(--hp-muted);
 }
 
+/* The free row: a large $0 in the page's figure style, then the two tools, divided by hairlines. */
 .hp .hp-free {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  margin-top: clamp(48px, 6vw, 72px);
+  margin-top: clamp(64px, 8vw, 112px);
+  border-top: 1px solid var(--hp-line);
 }
-@media (min-width: 768px) {
-  .hp .hp-free { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.hp .hp-free-price,
+.hp .hp-free-item { padding: 32px 0; }
+.hp .hp-free-item { border-top: 1px solid var(--hp-line); }
+.hp .hp-free-note {
+  margin-top: 10px;
+  font-size: 15px;
+  color: var(--hp-muted);
 }
-.hp .hp-free-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 24px 56px 24px 24px;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 16px;
-  background: #0f0f13;
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+.hp .hp-free-name {
+  margin: 0;
+  font-family: var(--font-lp-archivo), ui-sans-serif, system-ui, sans-serif;
+  font-stretch: 110%;
+  font-weight: 750;
+  font-size: clamp(1.4rem, 2vw, 1.75rem);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
 }
-.hp .hp-free-card:hover { border-color: rgba(255, 154, 60, 0.45); background: #121217; }
-.hp .hp-free-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.hp .hp-free-name { font-size: 19px; font-weight: 700; color: #fff; }
-.hp .hp-free-text { font-size: 15.5px; line-height: 1.5; color: var(--hp-soft); }
-.hp .hp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-.hp .hp-chip {
-  padding: 3px 10px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 12.5px;
-  font-weight: 500;
+.hp .hp-free-text {
+  max-width: 40ch;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.6;
   color: var(--hp-soft);
 }
-.hp .hp-chip--more { background: none; color: var(--hp-muted); }
-.hp .hp-free-go {
-  position: absolute;
-  top: 24px;
-  right: 24px;
-  font-size: 18px;
-  color: var(--hp-orange);
-  transition: transform 0.2s ease;
-}
-.hp .hp-free-card:hover .hp-free-go { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) {
-  .hp .hp-free-card,
-  .hp .hp-free-go { transition: none; }
+.hp .hp-free-link { margin-top: 20px; }
+@media (min-width: 900px) {
+  .hp .hp-free { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .hp .hp-free-price,
+  .hp .hp-free-item { padding: 40px 40px 8px 0; }
+  .hp .hp-free-item {
+    padding-left: 40px;
+    border-top: 0;
+    border-left: 1px solid var(--hp-line);
+  }
+  .hp .hp-free-item:last-child { padding-right: 0; }
 }
