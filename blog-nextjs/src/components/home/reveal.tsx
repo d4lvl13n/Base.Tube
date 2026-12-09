@@ -97,44 +97,6 @@ export function CountUp({ value, prefix = '', suffix = '', className = '' }: { v
   );
 }
 
-/**
- * Text that types in quickly, like an incoming message, once in view. The real text stays in the
- * page (transparent while the copy on top types), so the layout never moves and screen readers and
- * search engines always get the whole text.
- */
-export function TypeIn({ text, delay = 0 }: { text: string; delay?: number }) {
-  const [ref, seen] = useSeen<HTMLSpanElement>(0.6);
-  const armed = useArmed(ref);
-  const [shown, setShown] = useState(0);
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!armed || !seen) return undefined;
-    let frame = 0;
-    const duration = Math.min(1500, 18 * text.length);
-    const start = performance.now() + delay * 1000;
-    const tick = (now: number) => {
-      const progress = Math.max(0, Math.min(1, (now - start) / duration));
-      setShown(Math.round(text.length * progress));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-      else setDone(true);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [armed, seen, text, delay]);
-  const typing = armed && !done;
-  return (
-    <span ref={ref} className={`hp-type ${typing ? 'is-typing' : ''}`}>
-      <span className="hp-type-real">{text}</span>
-      {typing && (
-        <span className="hp-type-live" aria-hidden="true">
-          {text.slice(0, shown)}
-          <span className="hp-type-caret" />
-        </span>
-      )}
-    </span>
-  );
-}
-
 /** A headline part: white, or the orange accent. */
 export type HeadingPart = string | { accent: string };
 

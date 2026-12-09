@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { getImageProps } from 'next/image';
-import { PenLine } from 'lucide-react';
-import { OnSeen, Reveal, RevealHeading } from './reveal';
-import { BUYERS, DEMO, PASS_VS_MEMBERSHIP } from './content';
+import { CountUp, OnSeen, Reveal, RevealHeading } from './reveal';
+import { BUYERS, CREATOR_QUOTE, DEMO, PASS_VS_MEMBERSHIP, PLATFORM_CUT } from './content';
 
 function img(src: string, sizes: string, width = 640, height = 360) {
   return getImageProps({ src, alt: '', width, height, sizes, loading: 'lazy', decoding: 'async' }).props;
@@ -105,8 +104,8 @@ function PassVsMembership() {
           {PASS_VS_MEMBERSHIP.map((row) => (
             <tr key={row.label}>
               <th scope="row">{row.label}</th>
-              <td>{row.membership}</td>
-              <td>{row.pass}</td>
+              <td data-label="Membership">{row.membership}</td>
+              <td data-label="Content Pass">{row.pass}</td>
             </tr>
           ))}
         </tbody>
@@ -116,79 +115,47 @@ function PassVsMembership() {
 }
 
 /**
- * AI Thumbnails in one picture: the video link, the three ideas (the first large), and a one-sentence
- * edit typed over the first idea, which then changes (a CSS loop; the edited idea, still, under
- * reduced motion). The images and the channel are the AI Thumbnails page's demo (an invented channel).
- */
-function StudioSketch() {
-  const [first, second, third] = DEMO.ideas;
-  return (
-    <div className="hp-sketch" aria-hidden="true">
-      <div className="hp-sketch-input">
-        {/* eslint-disable-next-line @next/next/no-img-element -- see img() */}
-        <img {...img(DEMO.face, '32px', 64, 64)} alt="" className="hp-sketch-face" />
-        <span className="hp-sketch-channel">{DEMO.channel}</span>
-        <span className="hp-sketch-link">youtube.com/watch?v=… Cafe latte art at home</span>
-      </div>
-      <div className="hp-sketch-ideas">
-        <div className="hp-sketch-idea hp-sketch-idea--main">
-          {/* eslint-disable-next-line @next/next/no-img-element -- see img() */}
-          <img {...img(first.src, '(min-width: 1024px) 460px, 64vw')} alt="" />
-          {'edited' in first && (
-            // eslint-disable-next-line @next/next/no-img-element -- see img()
-            <img {...img(first.edited, '(min-width: 1024px) 460px, 64vw')} alt="" className="hp-sketch-edited" />
-          )}
-          <span className="hp-sketch-edit">
-            <PenLine width={14} height={14} aria-hidden="true" />
-            <span className="hp-sketch-edit-text">{DEMO.edit}</span>
-          </span>
-          <span className="hp-sketch-num">1</span>
-        </div>
-        <div className="hp-sketch-idea">
-          {/* eslint-disable-next-line @next/next/no-img-element -- see img() */}
-          <img {...img(second.src, '(min-width: 1024px) 220px, 30vw')} alt="" />
-          <span className="hp-sketch-num">2</span>
-        </div>
-        <div className="hp-sketch-idea">
-          {/* eslint-disable-next-line @next/next/no-img-element -- see img() */}
-          <img {...img(third.src, '(min-width: 1024px) 220px, 30vw')} alt="" />
-          <span className="hp-sketch-num">3</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** The growth tools, in plain words. */
-const GROW = [
-  {
-    href: '/ai-thumbnails',
-    name: 'AI Thumbnails',
-    text: 'Three thumbnail ideas for every video, with your face and your channel’s style. Change any of them in one sentence.',
-  },
-  {
-    href: '/tools',
-    name: 'Free tools',
-    text: 'Check size, crop, preview, variants, title length and the best frame before you publish. In your browser, nothing uploaded.',
-  },
-  {
-    href: '/youtube-channel-audit',
-    name: 'Channel audit',
-    tag: 'free',
-    text: 'A review of your channel’s thumbnails and titles, with what to change first.',
-  },
-];
-
-/**
- * How Base.Tube gives the audience back, as proof of the conviction (the "How it works" anchor):
- * sell directly (the pass a fan buys), know your buyers (the relationship and the list are yours),
- * grow with built-in tools (one pillar of three, never the lead). Not three equal cards.
+ * Content Pass, the next tool (not open yet, and said so): why it exists in one sourced number and one
+ * creator's words, then what it will do (sell directly, with the membership comparison right under it;
+ * know your buyers). Every product picture is an invented example, labelled so.
  */
 export default function Pillars() {
   return (
-    <section id="how-it-works" className="hp-section hp-pillars" aria-labelledby="home-pillars-title">
+    <section id="content-pass" className="hp-section hp-pillars" aria-labelledby="home-pillars-title">
       <div className="hp-wrap">
-        <RevealHeading id="home-pillars-title" className="lp-heading hp-h2" lines={[['Base.Tube gives you'], [{ accent: 'your audience back.' }]]} />
+        <p className="hp-soon hp-soon--block">Coming soon</p>
+        <RevealHeading id="home-pillars-title" className="lp-heading hp-h2" lines={[['Next: sell straight'], [{ accent: 'to your fans.' }]]} />
+        <Reveal delay={0.1}>
+          <p className="hp-case-intro">
+            On a platform, you are the tenant. It sets the cut, decides who sees your next video, and keeps the list of who watched.
+          </p>
+        </Reveal>
+
+        <div className="hp-why">
+          <div className="hp-rent-item">
+            <p className="hp-figure">
+              <CountUp value={PLATFORM_CUT.figure} suffix="%" />
+            </p>
+            <p className="hp-rent-text">{PLATFORM_CUT.text}</p>
+            <p className="hp-sources">
+              {PLATFORM_CUT.sources.map((source) => (
+                <a key={source.url} href={source.url} target="_blank" rel="noopener noreferrer" className="hp-source">
+                  Source: {source.label}
+                </a>
+              ))}
+            </p>
+          </div>
+          <figure className="hp-quote">
+            <blockquote cite={CREATOR_QUOTE.url}>
+              <p>“{CREATOR_QUOTE.text}”</p>
+            </blockquote>
+            <figcaption>
+              <a href={CREATOR_QUOTE.url} target="_blank" rel="noopener noreferrer" className="hp-source">
+                A creator on {CREATOR_QUOTE.community}, Reddit
+              </a>
+            </figcaption>
+          </figure>
+        </div>
 
         <article className="hp-way hp-pillar">
           <Reveal className="hp-way-text">
@@ -197,17 +164,19 @@ export default function Pillars() {
               Sell your films, courses and archives straight to your fans with a <strong>Content Pass</strong>.
             </p>
             <p className="hp-way-body">
-              Fans pay once by card, watch straight away and keep access for good. You are paid upfront and keep 90%.
+              Fans will pay once by card, watch straight away and keep access for good. You are paid upfront and keep 90%.
             </p>
-            <Link href="/content-pass" className="hp-link">
-              How Content Pass works
-            </Link>
           </Reveal>
           {/* The pass is issued as it comes into view: it slides out, then its stub tears off. */}
           <OnSeen className="hp-way-visual hp-pillar-ticket hp-issue" amount={0.45}>
             <PassTicket />
           </OnSeen>
         </article>
+
+        <Reveal y={16} className="hp-compare-block">
+          <h3 className="hp-compare-title">Membership or Content Pass?</h3>
+          <PassVsMembership />
+        </Reveal>
 
         <article className="hp-way hp-pillar">
           <Reveal className="hp-way-text">
@@ -216,39 +185,14 @@ export default function Pillars() {
               Fans buy from you, not from a platform: <strong>the relationship and the buyer list are yours.</strong>
             </p>
             <p className="hp-way-body">What they buy stays in their library for good, like a film they bought.</p>
+            <Link href="/content-pass" className="hp-link">
+              How Content Pass will work
+            </Link>
           </Reveal>
           {/* The list fills in, sale after sale, as it comes into view. */}
           <OnSeen className="hp-way-visual hp-sales" amount={0.45}>
             <BuyerList />
           </OnSeen>
-        </article>
-
-        <Reveal y={16} className="hp-compare-block">
-          <p className="hp-compare-title">Membership or Content Pass?</p>
-          <PassVsMembership />
-        </Reveal>
-
-        <article className="hp-way hp-pillar">
-          <Reveal className="hp-way-text">
-            <h3 className="hp-h3">Grow with built-in tools</h3>
-            <p className="hp-way-lead">Reach new viewers on YouTube, then bring them to your work.</p>
-            <ul className="hp-grow">
-              {GROW.map((tool) => (
-                <li key={tool.name}>
-                  <Link href={tool.href} className="hp-tool">
-                    <span className="hp-tool-name">
-                      {tool.name}
-                      {tool.tag && <span className="hp-tag">{tool.tag}</span>}
-                    </span>
-                    <span className="hp-tool-text">{tool.text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={0.15} className="hp-way-visual">
-            <StudioSketch />
-          </Reveal>
         </article>
       </div>
     </section>

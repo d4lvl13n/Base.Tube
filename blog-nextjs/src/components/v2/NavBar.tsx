@@ -5,20 +5,18 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-const DOCS_URL = 'https://base-tube.gitbook.io/base.tube-documentation';
-
 const LINKS: { href: string; label: string; external?: boolean }[] = [
-  { href: '/content-pass', label: 'Content Pass' },
-  { href: '/ai-thumbnails', label: 'AI Thumbnails' },
-  { href: '/thumbnails', label: 'Thumbnail ideas' },
+  // Four links at most: the tools, the paid one, the next one, and what it costs. Thumbnail ideas, the
+  // blog and the docs live in the footer.
   { href: '/tools', label: 'Tools' },
-  { href: '/blog', label: 'Blog' },
-  { href: DOCS_URL, label: 'Docs', external: true },
+  { href: '/ai-thumbnails', label: 'AI Thumbnails' },
+  { href: '/content-pass', label: 'Content Pass' },
+  { href: '/pricing', label: 'Pricing' },
 ];
 
 /**
  * The site's top bar: clear over the page, dark glass once it scrolls. On phones the links fold into
- * a menu button; the "Start creating" button (the platform's sign-up) stays visible on every screen size.
+ * a menu button; the "Sign up free" button (the platform's sign-up, same tab) stays visible on every screen size.
  */
 export default function NavBar() {
   const pathname = usePathname();
@@ -81,8 +79,8 @@ export default function NavBar() {
         <ul className="v2-nav-links">{links}</ul>
 
         <div className="v2-nav-actions">
-          <a href="https://beta.base.tube/sign-up" target="_blank" rel="noopener noreferrer" className="v2-nav-cta">
-            Start creating
+          <a href="https://beta.base.tube/sign-up" className="v2-nav-cta">
+            Sign up free
           </a>
           <button
             type="button"

@@ -564,10 +564,7 @@ body:has(.v2-root.hp) {
   font-size: clamp(3.4rem, 6.5vw, 5.75rem);
   letter-spacing: -0.035em;
   line-height: 0.95;
-  background-image: linear-gradient(100deg, #fa7517 0%, #ff9a3c 45%, #ffd2a6 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--hp-orange);
 }
 .hp .hp-figure--word { font-size: clamp(2.8rem, 5vw, 4.5rem); }
 .hp .hp-figure--small { font-size: clamp(2.6rem, 4.4vw, 3.9rem); }
@@ -774,20 +771,6 @@ body:has(.v2-root.hp) {
 
 .hp .hp-figure { font-variant-numeric: tabular-nums; }
 
-/* Quotes type in like incoming messages: the real text stays in place, transparent, under the copy
-   that types. */
-.hp .hp-type { position: relative; display: block; }
-.hp .hp-type.is-typing .hp-type-real { color: transparent; }
-.hp .hp-type-live { position: absolute; inset: 0; }
-.hp .hp-type-caret {
-  display: inline-block;
-  width: 2px;
-  height: 1em;
-  margin-left: 2px;
-  vertical-align: -0.12em;
-  background: var(--hp-orange);
-}
-
 /* The Content Pass is issued: it slides up out of a slot, then its stub tears off along the dashes. */
 .hp .hp-issue.is-armed .hp-ticket { opacity: 0; transform: translateY(48px) rotate(0deg) scale(0.97); }
 .hp .hp-issue.is-armed.is-seen .hp-ticket {
@@ -926,4 +909,191 @@ body:has(.v2-root.hp) {
   .hp .hp-btn-ghost,
   .hp .hp-tool::before,
   .hp .hp-link::after { transition: none; }
+}
+
+/* ---- Solid colour: no gradient text, no glow, readable buttons --------------------------------
+   The accent words and the big figures are one solid orange; the main buttons are solid orange with
+   near-black text (6.8:1), with no coloured shadow. */
+
+.hp .lp-accent,
+.hp .lp-accent-live {
+  background: none;
+  color: var(--hp-orange-light);
+  animation: none;
+}
+.hp .lp-btn-primary,
+.hp .hp-btn.hp-btn-primary {
+  background: var(--hp-orange);
+  color: #111;
+  box-shadow: none;
+  transition: background-color 0.2s ease, transform 0.25s ease;
+}
+.hp .lp-btn-primary:hover {
+  background: #ff8a2b;
+  box-shadow: none;
+  transform: translateY(-2px);
+}
+.hp .hp-pass-paid {
+  background: var(--hp-orange);
+  color: #111;
+}
+
+/* No single word left alone on a paragraph's last line; headlines balanced. */
+.hp p,
+.hp li,
+.hp summary { text-wrap: pretty; }
+.hp h2,
+.hp h3 { text-wrap: balance; }
+
+/* Source links: a 44px touch target, same look. */
+.hp .hp-source {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* ---- Hero: the "coming soon" mark, what it costs, the key to the field ------------------ */
+
+.hp .hp-soon {
+  display: inline-block;
+  margin-left: 10px;
+  padding: 2px 9px;
+  border: 1px solid rgba(255, 154, 60, 0.5);
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--hp-orange-light);
+}
+.hp .hp-soon--block { width: fit-content; margin: 0 0 20px; }
+.hp .hp-reassure {
+  width: fit-content;
+  margin-top: 16px;
+  font-size: 15px;
+  color: var(--hp-soft);
+}
+.hp .hp-field-key {
+  width: fit-content;
+  margin-top: auto;
+  padding-top: 40px;
+  font-size: 13px;
+  color: var(--hp-muted);
+}
+.hp .hp-key-orange { color: var(--hp-orange-light); }
+
+.hp .hp-inline-link {
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.3);
+  text-underline-offset: 3px;
+}
+.hp .hp-inline-link:hover { color: var(--hp-orange-light); }
+
+/* ---- Content Pass: why, in one number and one creator's words ------------------------------- */
+
+.hp .hp-why {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  margin-top: clamp(40px, 5vw, 64px);
+}
+.hp .hp-quote {
+  margin: 0;
+  padding-left: 18px;
+  border-left: 2px solid var(--hp-orange);
+  align-self: center;
+}
+.hp .hp-quote blockquote p {
+  font-size: clamp(1.15rem, 1.6vw, 1.45rem);
+  font-weight: 500;
+  font-stretch: 105%;
+  line-height: 1.4;
+  color: #fff;
+}
+.hp .hp-quote figcaption { margin-top: 6px; }
+@media (min-width: 900px) {
+  .hp .hp-why { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
+}
+
+/* ---- Questions -------------------------------------------------------------------------------- */
+
+.hp .hp-faq { padding-bottom: 0; }
+.hp .hp-faq-title {
+  margin: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.75rem);
+  color: #fff;
+}
+.hp .hp-faq-list {
+  max-width: 52rem;
+  margin-top: 28px;
+  border-top: 1px solid var(--hp-line);
+}
+.hp .hp-faq-item { border-bottom: 1px solid var(--hp-line); }
+.hp .hp-faq-item summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding: 14px 0;
+  font-size: 17px;
+  font-weight: 600;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+}
+.hp .hp-faq-item summary::-webkit-details-marker { display: none; }
+.hp .hp-faq-item summary::after {
+  content: '+';
+  flex: none;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--hp-orange);
+  transition: transform 0.2s ease;
+}
+.hp .hp-faq-item[open] summary::after { transform: rotate(45deg); }
+.hp .hp-faq-item p {
+  max-width: 62ch;
+  padding-bottom: 18px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--hp-soft);
+}
+
+/* ---- Phones: the comparison table stacks, one row per question ------------------------------ */
+
+@media (max-width: 479px) {
+  .hp .hp-compare thead { display: none; }
+  .hp .hp-compare tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--hp-line);
+  }
+  .hp .hp-compare th,
+  .hp .hp-compare td { padding: 0; border: 0; }
+  .hp .hp-compare tbody th {
+    grid-column: 1 / -1;
+    width: auto;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--hp-muted);
+  }
+  .hp .hp-compare td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hp-muted);
+  }
+  .hp .hp-compare td:last-child::before { color: var(--hp-orange-light); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hp .hp-faq-item summary::after,
+  .hp .lp-btn-primary { transition: none; }
+  .hp .lp-btn-primary:hover { transform: none; }
 }

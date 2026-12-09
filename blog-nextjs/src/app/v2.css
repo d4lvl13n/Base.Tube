@@ -258,7 +258,7 @@ body:has(.v2-root) {
   flex-shrink: 0;
 }
 
-/* "Start creating" (the platform sign-up): the warm gradient of the AI Thumbnails page's main button, at nav size. */
+/* "Sign up free" (the platform sign-up): solid orange with near-black text (6.8:1), no glow. */
 .v2-nav-cta {
   display: inline-flex;
   align-items: center;
@@ -267,18 +267,20 @@ body:has(.v2-root) {
   font-size: 13.5px;
   font-weight: 600;
   letter-spacing: 0.1px;
-  color: #fff;
+  color: #111;
   white-space: nowrap;
-  background-image: linear-gradient(135deg, #ff8a2b 0%, #fa7517 45%, #e8590c 100%);
+  background: #fa7517;
   border-radius: var(--v2-r-pill);
-  box-shadow: 0 8px 24px -10px rgba(250, 117, 23, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.3);
-  transition: transform 0.15s var(--v2-ease), box-shadow 0.15s var(--v2-ease);
+  transition: transform 0.15s var(--v2-ease), background-color 0.15s var(--v2-ease);
 }
 
 .v2-nav-cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 12px 30px -10px rgba(250, 117, 23, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: #ff8a2b;
 }
+
+/* .v2-root a (color: inherit) is more specific than the class alone: keep the dark text. */
+.v2-root .v2-nav-cta { color: #111; }
 
 /* Phones: a menu button opens the links under the bar. */
 .v2-nav-menu {
@@ -697,16 +699,16 @@ body:has(.v2-root) {
   flex-wrap: wrap;
 }
 
-.v2-footer-copy { font-size: 12.5px; color: var(--v2-dim); }
+.v2-footer-copy { font-size: 12.5px; color: #8b9094; }
 .v2-footer-legal { display: flex; gap: 20px; }
 
 .v2-footer-legal a {
   font-size: 12.5px;
-  color: var(--v2-dim);
+  color: #8b9094;
   transition: color 0.15s var(--v2-ease);
 }
 
-.v2-footer-legal a:hover { color: var(--v2-muted); }
+.v2-footer-legal a:hover { color: var(--v2-text); }
 
 /* Below ~1160px: brand on one row, then tools + ideas, with product and company under the tools */
 @media (max-width: 1160px) {

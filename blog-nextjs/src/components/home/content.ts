@@ -1,13 +1,22 @@
 // The home page's fixed facts. Numbers and quotes come only from the owner's research in
 // business-scout/basetube/research-tenant (stats.md for public statistics with their source, and
 // pains.jsonl for creator quotes checked word for word against the Reddit thread). Each one is shown
-// on the page with its source. Nothing else on the page states a number, except the 90% creator share.
+// on the page with its source. Prices and the free trial are never written here: they come from the
+// app's live plan catalog (see app/page.tsx). Content Pass terms match /pricing.
 import { DEMO } from '@/components/ai-thumbnails/content';
 
 export { DEMO };
 
 /** The platform's sign-up page (the product app lives on beta.base.tube). */
 export const SIGN_UP_URL = 'https://beta.base.tube/sign-up';
+
+/** What the AI Thumbnails offer costs today, read from the app's catalog; null fields when it is unavailable. */
+export interface HomeOffer {
+  /** Free trial length in days, or null when trials are off or the catalog could not be read. */
+  trialDays: number | null;
+  /** The entry plan's monthly price, formatted ("$24"), or null. */
+  fromPrice: string | null;
+}
 
 const CHANNELS = '/images/ai-thumbnails/channels';
 
@@ -29,63 +38,55 @@ export interface Source {
   url: string;
 }
 
-/** What renting means, in public numbers (stats.md, rows 1, 2 and 17). */
-export const RENT_STATS: { figure: string; text: string; source: Source }[] = [
-  {
-    figure: '45%',
-    text: 'of the ad revenue from your long-form videos is kept by YouTube. On Shorts, it keeps 55%.',
-    source: { label: 'YouTube Help, YouTube Partner Program revenue shares', url: 'https://support.google.com/youtube/answer/72902' },
-  },
-  {
-    figure: '88%',
-    text: 'of creators surveyed said changes to an algorithm or a platform feature would significantly affect their business in the coming year.',
-    source: { label: 'Influencer Marketing Factory survey, 2024, via BusinessWire', url: 'https://www.businesswire.com/news/home/20240423305250/en/' },
-  },
-];
-
-/** The Shorts share has its own YouTube Help page. */
-export const SHORTS_SOURCE: Source = {
-  label: 'YouTube Help, Shorts monetization policies',
-  url: 'https://support.google.com/youtube/answer/12504220',
+/** Why Content Pass: the platform's cut, in one public number (stats.md, row 1). */
+export const PLATFORM_CUT = {
+  figure: 45,
+  text: 'of the ad revenue from your long-form videos is kept by YouTube. On Shorts, it keeps 55%.',
+  sources: [
+    { label: 'YouTube Help, YouTube Partner Program revenue shares', url: 'https://support.google.com/youtube/answer/72902' },
+    { label: 'YouTube Help, Shorts monetization policies', url: 'https://support.google.com/youtube/answer/12504220' },
+  ] as Source[],
 };
 
-/** Creator quotes, word for word, with their community and thread (pains.jsonl). */
-export const CREATOR_QUOTES: { text: string; community: string; url: string }[] = [
-  {
-    text: 'I was making $2,000/month from YouTube Shorts, then overnight, every video dropped to 0 views',
-    community: 'r/PartneredYoutube',
-    url: 'https://reddit.com/r/PartneredYoutube/comments/1oj6ymj/i_was_making_2000month_from_youtube_shorts_then/',
-  },
-  {
-    text: "I've spent three years building a 300M+ channel dedicated to high-quality Cyberpunk lore. YouTube FLAGGED and DEACTIVATED it.",
-    community: 'r/cyberpunkgame',
-    url: 'https://reddit.com/r/cyberpunkgame/comments/1sedn21/ive_spent_three_years_building_a_300m_channel/',
-  },
-  {
-    text: "My channel was *I believe* wrongly terminated at 175,000 subscribers and I can't get in contact with a human representative, any advice?",
-    community: 'r/YouTubeCreators',
-    url: 'https://reddit.com/r/YouTubeCreators/comments/1q4g72n/my_channel_was_i_believe_wrongly_terminated_at/',
-  },
-];
+/** One creator, word for word, with their community and thread (pains.jsonl). */
+export const CREATOR_QUOTE = {
+  text: 'I was making $2,000/month from YouTube Shorts, then overnight, every video dropped to 0 views',
+  community: 'r/PartneredYoutube',
+  url: 'https://reddit.com/r/PartneredYoutube/comments/1oj6ymj/i_was_making_2000month_from_youtube_shorts_then/',
+};
 
-/** Fans already pay creators directly (stats.md, rows 9 and 11). */
-export const DIRECT_STATS: { figure: string; text: string; source: Source }[] = [
-  {
-    figure: '$10B+',
-    text: 'paid by fans to creators on Patreon since 2013.',
-    source: { label: 'Patreon, About', url: 'https://www.patreon.com/about' },
-  },
-  {
-    figure: '$25B+',
-    text: 'paid to creators on OnlyFans since 2016.',
-    source: { label: 'Sacra, OnlyFans profile (company statement, Oct 2025)', url: 'https://sacra.com/c/onlyfans/' },
-  },
-];
-
-/** Membership and Content Pass, side by side, in plain words (no investment framing). */
+/** Membership and Content Pass, side by side, in plain words (no investment framing). Resale terms match /pricing. */
 export const PASS_VS_MEMBERSHIP = [
   { label: 'How fans pay', membership: 'Every month', pass: 'Once, by card' },
   { label: 'When you are paid', membership: 'Month by month, while they stay', pass: 'Upfront, when they buy' },
   { label: 'How long access lasts', membership: 'Until they stop paying', pass: 'For good' },
-  { label: 'Passing it on', membership: 'Not possible', pass: 'Fans can resell their pass, if you allow it' },
+  {
+    label: 'Passing it on',
+    membership: 'Not possible',
+    pass: 'If you allow it, a fan can sell their pass to another fan. You get 5% of every resale.',
+  },
 ];
+
+/** The questions a creator asks before signing up, answered with the same facts as /pricing. */
+export function homeFaq(offer: HomeOffer): { question: string; answer: string }[] {
+  const trial = offer.trialDays
+    ? `Yes: a ${offer.trialDays}-day free trial${offer.fromPrice ? `, then plans start at ${offer.fromPrice} a month` : ''}. You can cancel in one click from Settings before it ends.`
+    : 'AI Thumbnails is a monthly or yearly plan. See the pricing page for current plans.';
+  return [
+    {
+      question: 'Are the free tools really free?',
+      answer:
+        'Yes. The browser tools (size checker, resizer, preview, A/B tester, title checker, fonts, backgrounds, downloader, banner checker) cost $0 and need no account. The channel audit is also free during the beta.',
+    },
+    { question: 'Can I try AI Thumbnails for free?', answer: trial },
+    {
+      question: 'When can I sell with Content Pass?',
+      answer: 'Content Pass is not open yet. It is the next tool we are launching. The Content Pass page explains how it will work.',
+    },
+    {
+      question: 'What will Content Pass cost me?',
+      answer:
+        'Nothing upfront and no monthly fee. You keep 90% of every sale (Base.Tube takes 10%), and 5% of every resale if you allow fans to resell.',
+    },
+  ];
+}
