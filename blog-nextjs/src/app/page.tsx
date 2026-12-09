@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
 import type { HomeOffer } from '@/components/home/content';
-import { catalogTrial, entryPlan, formatPlanMoney } from '@/components/ai-thumbnails/catalog';
+import { catalogTrial, entryPlan, formatPlanMoney, signUpUrl } from '@/components/ai-thumbnails/catalog';
 import { getCatalog } from '@/components/ai-thumbnails/data';
 import './home.css';
 
@@ -50,6 +50,7 @@ export default async function Home() {
   const offer: HomeOffer = {
     trialDays: trial?.days ?? null,
     fromPrice: plan ? formatPlanMoney(plan.prices.month.amountCents, plan.prices.month.currency) : null,
+    trialUrl: trial && plan ? signUpUrl(plan.id, 'month', true) : null,
   };
   return <HomePage offer={offer} />;
 }

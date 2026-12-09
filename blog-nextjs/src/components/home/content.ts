@@ -16,6 +16,8 @@ export interface HomeOffer {
   trialDays: number | null;
   /** The entry plan's monthly price, formatted ("$24"), or null. */
   fromPrice: string | null;
+  /** The app's sign-up for the entry plan with the free trial (beta.base.tube), or null when trials are off. */
+  trialUrl: string | null;
 }
 
 const CHANNELS = '/images/ai-thumbnails/channels';

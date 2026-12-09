@@ -5,6 +5,9 @@ import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
+/** The app's sign-in (beta.base.tube), for creators who already have an account. */
+const SIGN_IN_URL = 'https://beta.base.tube/sign-in';
+
 const LINKS: { href: string; label: string; external?: boolean }[] = [
   // Four links at most: the tools, the paid one, the next one, and what it costs. Thumbnail ideas, the
   // blog and the docs live in the footer.
@@ -79,6 +82,9 @@ export default function NavBar() {
         <ul className="v2-nav-links">{links}</ul>
 
         <div className="v2-nav-actions">
+          <a href={SIGN_IN_URL} className="v2-nav-login">
+            Log in
+          </a>
           <a href="https://beta.base.tube/sign-up" className="v2-nav-cta">
             Sign up free
           </a>
@@ -97,6 +103,9 @@ export default function NavBar() {
 
       <ul id="v2-nav-panel" className={`v2-nav-panel${open ? ' is-open' : ''}`} hidden={!open}>
         {links}
+        <li>
+          <a href={SIGN_IN_URL}>Log in</a>
+        </li>
       </ul>
     </nav>
   );

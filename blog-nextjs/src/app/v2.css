@@ -282,6 +282,20 @@ body:has(.v2-root) {
 /* .v2-root a (color: inherit) is more specific than the class alone: keep the dark text. */
 .v2-root .v2-nav-cta { color: #111; }
 
+/* "Log in" (the app sign-in): a plain link beside the button; on phones it moves into the menu panel. */
+.v2-nav-login {
+  padding: 0 6px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--v2-muted);
+  white-space: nowrap;
+  transition: color 0.15s var(--v2-ease);
+}
+.v2-nav-login:hover { color: var(--v2-text); }
+@media (max-width: 768px) {
+  .v2-nav-login { display: none; }
+}
+
 /* Phones: a menu button opens the links under the bar. */
 .v2-nav-menu {
   display: none;

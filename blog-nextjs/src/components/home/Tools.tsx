@@ -52,58 +52,61 @@ function StudioSketch() {
   );
 }
 
+/** The free tools, short enough to take in at a glance: what it is, what it costs, a few names. */
+const FREE = [
+  {
+    href: '/tools',
+    name: 'Free browser tools',
+    tag: '$0 · no account',
+    text: 'Check a thumbnail before you publish.',
+    chips: ['Size checker', 'Feed preview', 'A/B tester', 'Title checker'],
+  },
+  {
+    href: '/youtube-channel-audit',
+    name: 'Channel audit',
+    tag: 'Free in beta',
+    text: 'What to fix first on your channel’s thumbnails and titles.',
+    chips: null,
+  },
+];
+
 /**
- * The tools a creator can use today (the "#tools" anchor): free first, then the paid one, each with
- * what it costs. AI Thumbnails is one tool among them, not the page's lead.
+ * The tools a creator can use today (the "#tools" anchor). AI Thumbnails leads, large, with its own
+ * way into the app (the free trial); the free tools follow as two short cards.
  */
 export default function Tools({ offer }: { offer: HomeOffer }) {
-  const tools = [
-    {
-      href: '/tools',
-      name: 'Free browser tools',
-      tag: '$0 · no account',
-      text: 'Check size, crop, preview, test variants, title length and the best frame before you publish. In your browser, nothing uploaded.',
-    },
-    {
-      href: '/youtube-channel-audit',
-      name: 'Channel audit',
-      tag: 'Free in beta',
-      text: 'A review of your channel’s thumbnails and titles, with what to change first.',
-    },
-    {
-      href: '/ai-thumbnails',
-      name: 'AI Thumbnails',
-      tag: offer.trialDays ? `${offer.trialDays}-day free trial` : null,
-      text: 'Three thumbnail ideas for every video, with your face and your channel’s style. Change any of them in one sentence.',
-    },
-  ];
   return (
     <section id="tools" className="hp-section hp-tools" aria-labelledby="home-tools-title">
       <div className="hp-wrap">
-        <RevealHeading id="home-tools-title" className="lp-heading hp-h2" lines={[['Tools you can use'], [{ accent: 'today.' }]]} />
+        <RevealHeading id="home-tools-title" className="lp-heading hp-h2" lines={[['Make every video'], [{ accent: 'worth the click.' }]]} />
 
-        <article className="hp-way hp-pillar">
+        <article className="hp-way hp-pillar hp-lead-tool">
           <Reveal className="hp-way-text">
-            <h3 className="hp-h3">Get more clicks</h3>
-            <p className="hp-way-lead">Better thumbnails and titles, checked before you publish.</p>
-            <ul className="hp-grow">
-              {tools.map((tool) => (
-                <li key={tool.name}>
-                  <Link href={tool.href} className="hp-tool">
-                    <span className="hp-tool-name">
-                      {tool.name}
-                      {tool.tag && <span className="hp-tag">{tool.tag}</span>}
-                    </span>
-                    <span className="hp-tool-text">{tool.text}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            <p className="hp-tool-eyebrow">
+              AI Thumbnails
+              {offer.trialDays && <span className="hp-tag hp-tag--on">{offer.trialDays}-day free trial</span>}
+            </p>
+            <h3 className="hp-h3">Three thumbnail ideas for every video.</h3>
+            <p className="hp-way-lead">With your face and your channel’s style. Change any of them in one sentence.</p>
+            <div className="hp-actions hp-lead-actions">
+              {offer.trialUrl ? (
+                <a href={offer.trialUrl} className="hp-btn hp-btn-primary lp-btn-primary">
+                  Start free trial
+                </a>
+              ) : (
+                <Link href="/ai-thumbnails" className="hp-btn hp-btn-primary lp-btn-primary">
+                  Try AI Thumbnails
+                </Link>
+              )}
+              <Link href="/ai-thumbnails" className="hp-btn hp-btn-ghost">
+                See how it works
+              </Link>
+            </div>
             {offer.fromPrice && (
-              <p className="hp-way-body">
-                AI Thumbnails plans start at {offer.fromPrice} a month.{' '}
+              <p className="hp-lead-price">
+                {offer.trialDays ? 'Then plans' : 'Plans'} from {offer.fromPrice} a month.{' '}
                 <Link href="/pricing" className="hp-inline-link">
-                  See pricing
+                  Pricing
                 </Link>
               </p>
             )}
@@ -112,6 +115,31 @@ export default function Tools({ offer }: { offer: HomeOffer }) {
             <StudioSketch />
           </Reveal>
         </article>
+
+        <div className="hp-free">
+          {FREE.map((tool) => (
+            <Link key={tool.name} href={tool.href} className="hp-free-card">
+              <span className="hp-free-head">
+                <span className="hp-free-name">{tool.name}</span>
+                <span className="hp-tag">{tool.tag}</span>
+              </span>
+              <span className="hp-free-text">{tool.text}</span>
+              {tool.chips && (
+                <span className="hp-chips">
+                  {tool.chips.map((chip) => (
+                    <span key={chip} className="hp-chip">
+                      {chip}
+                    </span>
+                  ))}
+                  <span className="hp-chip hp-chip--more">+6 more</span>
+                </span>
+              )}
+              <span className="hp-free-go" aria-hidden="true">
+                →
+              </span>
+            </Link>
+          ))}
+        </div>
       </div>
     </section>
   );

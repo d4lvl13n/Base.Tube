@@ -1097,3 +1097,75 @@ body:has(.v2-root.hp) {
   .hp .lp-btn-primary { transition: none; }
   .hp .lp-btn-primary:hover { transform: none; }
 }
+
+
+/* ---- Tools: AI Thumbnails leads, the free tools follow as two cards --------------------------- */
+
+.hp .hp-tool-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--hp-orange-light);
+}
+.hp .hp-tag--on {
+  border-color: rgba(255, 154, 60, 0.5);
+  color: var(--hp-orange-light);
+}
+.hp .hp-lead-tool .hp-way-lead { max-width: 36ch; }
+.hp .hp-lead-actions { margin-top: 28px; }
+.hp .hp-lead-price {
+  margin-top: 14px;
+  font-size: 14.5px;
+  color: var(--hp-muted);
+}
+
+.hp .hp-free {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: clamp(48px, 6vw, 72px);
+}
+@media (min-width: 768px) {
+  .hp .hp-free { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+}
+.hp .hp-free-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px 56px 24px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 16px;
+  background: #0f0f13;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.hp .hp-free-card:hover { border-color: rgba(255, 154, 60, 0.45); background: #121217; }
+.hp .hp-free-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.hp .hp-free-name { font-size: 19px; font-weight: 700; color: #fff; }
+.hp .hp-free-text { font-size: 15.5px; line-height: 1.5; color: var(--hp-soft); }
+.hp .hp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.hp .hp-chip {
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--hp-soft);
+}
+.hp .hp-chip--more { background: none; color: var(--hp-muted); }
+.hp .hp-free-go {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  font-size: 18px;
+  color: var(--hp-orange);
+  transition: transform 0.2s ease;
+}
+.hp .hp-free-card:hover .hp-free-go { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .hp .hp-free-card,
+  .hp .hp-free-go { transition: none; }
+}
