@@ -44,7 +44,7 @@ table:
     edge: tie
   - criterion: Free entry point
     them: 3 free thumbnails, no card required
-    us: Free browser tools + free YouTube channel audit + 7-day AI Thumbnails free trial
+    us: Free browser tools + free YouTube channel audit + free AI credits with a verified email
     edge: tie
   - criterion: Test & Compare workflow
     them: Generate thumbnails individually from your monthly quota
@@ -77,7 +77,7 @@ pickUs: you want channel-consistent Test & Compare concepts, plain-English edits
 whenThem:
   title: ThumbMagic is the better pick when
   points:
-    - You want to test 3 quick AI generations before committing to any trial.
+    - You want to test 3 quick AI generations with ThumbMagic.
     - Your main priority is a low entry-level annual tier for bulk thumbnail renders.
     - You do not need channel audits, CTR tracking, or browser preview tools.
 whenUs:
@@ -91,7 +91,7 @@ whenUs:
 steps:
   title: How to try Base.Tube as a ThumbMagic alternative
   intro: >
-    You can evaluate Base.Tube's packaging workflow before starting a trial.
+    Try Base.Tube on your own video without entering a card.
   items:
     - name: Audit your existing thumbnails for free
       text: >
@@ -135,11 +135,11 @@ faq:
       consistency, plain-English edits and real CTR audits), Pikzels (best for
       remixing viral YouTube layouts), ThumbnailCreator (batch generation), and
       Canva (manual template design).
-  - q: Does Base.Tube have a free plan or trial like ThumbMagic?
+  - q: Can I try Base.Tube for free like ThumbMagic?
     a: >
       Base.Tube offers a 100% free YouTube channel audit and 10+ free browser
       tools (preview, tester, resizer, size checker, title checker, fonts,
-      backgrounds), plus a 7-day free trial on AI Thumbnails. See [Base.Tube pricing](/pricing).
+      backgrounds), plus free AI thumbnail credits when you verify your email. See [Base.Tube pricing](/pricing).
   - q: Can Base.Tube generate thumbnails from a video link or script?
     a: >
       Yes. You can paste a YouTube link, paste your script, or type a single

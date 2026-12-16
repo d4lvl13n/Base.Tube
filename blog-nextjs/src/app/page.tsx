@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import HomePage from '@/components/home/HomePage';
 import type { HomeOffer } from '@/components/home/content';
-import { catalogTrial, entryPlan, formatPlanMoney, signUpUrl } from '@/components/ai-thumbnails/catalog';
+import { startOffer, entryPlan, formatPlanMoney } from '@/components/ai-thumbnails/catalog';
 import { getCatalog } from '@/components/ai-thumbnails/data';
 import './home.css';
 
-// Rebuilt at most once an hour with the live free trial and entry price from the app catalog.
+// Rebuilt at most once an hour with the welcome offer and entry price from the app catalog.
 export const revalidate = 3600;
 
 const PAGE_URL = 'https://base.tube';
@@ -45,12 +45,10 @@ export const metadata: Metadata = {
 // Organization and WebSite structured data come from the root layout (one of each on every page).
 export default async function Home() {
   const catalog = await getCatalog();
-  const trial = catalogTrial(catalog);
   const plan = entryPlan(catalog);
   const offer: HomeOffer = {
-    trialDays: trial?.days ?? null,
+    welcome: startOffer(catalog),
     fromPrice: plan ? formatPlanMoney(plan.prices.month.amountCents, plan.prices.month.currency) : null,
-    trialUrl: trial && plan ? signUpUrl(plan.id, 'month', true) : null,
   };
   return <HomePage offer={offer} />;
 }

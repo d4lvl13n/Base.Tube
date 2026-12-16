@@ -60,7 +60,7 @@ table:
     edge: us
   - criterion: Free creator toolkit
     them: 7-day trial on paid plans
-    us: Free browser tools (size checker, preview, tester, title checker, resizer) + 7-day trial
+    us: Free browser tools (size checker, preview, tester, title checker, resizer) + free AI credits with a verified email
     edge: us
   - criterion: Starting monthly price
     them: "$29/month (or from $14.50/month billed yearly on Starter)"
@@ -137,8 +137,8 @@ faq:
   - q: How do ThumbnailCreator and Base.Tube compare on pricing?
     a: >
       ThumbnailCreator lists monthly plans at $29, $49 and $99 (with discounts
-      on annual billing). Base.Tube starts at $24/month with a 7-day free trial
-      and shared monthly credits across generation, edits and audits. Check
+      on annual billing). Base.Tube offers free welcome credits without a card.
+      Paid plans start at $24/month with shared credits for generation, edits and audits. Check
       current numbers on [Base.Tube pricing](/pricing).
   - q: Do I need a higher plan to use my own face in Base.Tube?
     a: >

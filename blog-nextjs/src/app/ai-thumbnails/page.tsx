@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Landing from '@/components/ai-thumbnails/Landing';
-import { catalogTrial, landingFaq, type SubscriptionCatalog } from '@/components/ai-thumbnails/catalog';
+import { startOffer, welcomeSchemaOffers, landingFaq, type SubscriptionCatalog } from '@/components/ai-thumbnails/catalog';
 import { OG_IMAGE_SRC } from '@/components/ai-thumbnails/content';
 import { getCatalog, getFreeReviewsPerDay } from '@/components/ai-thumbnails/data';
 import './ai-thumbnails.css';
@@ -14,10 +14,9 @@ const TITLE = 'AI YouTube Thumbnail Maker in Your Channel Style';
 const OG_ALT = 'AI Thumbnails by Base.Tube: example thumbnails made with AI Thumbnails';
 
 function describe(catalog: SubscriptionCatalog | null): string {
-  const trial = catalogTrial(catalog);
-  const base =
-    "Paste your video link or script. Get three thumbnail ideas with your face and your channel's style, ready for YouTube Test & Compare.";
-  return trial ? `${base} ${trial.days}-day free trial.` : base;
+  const gift = startOffer(catalog);
+  const base = "Turn a video link or script into three YouTube thumbnail ideas in your channel’s style.";
+  return gift ? `${base} Get ${gift.credits} free credits for ${gift.days} days. No card needed.` : base;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -48,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 /** SoftwareApplication with the monthly prices from the catalog, and the visible FAQ. No rating of any kind: the product has none. */
 function structuredData(catalog: SubscriptionCatalog | null) {
-  const offers = (catalog?.plans ?? [])
+  const paidOffers = (catalog?.plans ?? [])
     .filter((plan) => plan.prices.month.currency.toLowerCase() === 'usd')
     .map((plan) => {
       const price = (plan.prices.month.amountCents / 100).toFixed(2);
@@ -67,6 +66,7 @@ function structuredData(catalog: SubscriptionCatalog | null) {
         },
       };
     });
+  const offers = [...welcomeSchemaOffers(catalog), ...paidOffers];
   const application = {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',

@@ -5,7 +5,8 @@ import NavBar from '@/components/v2/NavBar';
 import Footer from '@/components/v2/Footer';
 import PlanChoices from '@/components/ai-thumbnails/PlanChoices';
 import {
-  catalogTrial,
+  startOffer,
+  welcomeSchemaOffers,
   formatPlanMoney,
   landingFaq,
   PRICING_URL,
@@ -16,13 +17,13 @@ import { creditUsageText } from '@/components/ai-thumbnails/pricingCopy';
 import '../ai-thumbnails/ai-thumbnails.css';
 import p from './pricing.module.css';
 
-// Rebuilt at most once an hour with live plans, prices and trial terms from the app catalog.
+// Rebuilt at most once an hour with live plans, prices and welcome terms from the app catalog.
 export const revalidate = 3600;
 
 const PAGE_URL = 'https://base.tube/pricing';
 const TITLE = 'Base.Tube Pricing: AI Thumbnails, Tools & Content Pass';
 const DESCRIPTION =
-  'Base.Tube pricing: AI YouTube Thumbnails plans with a 7-day free trial, $0 free creator tools & channel audit, and 90% creator split on Content Pass.';
+  'Compare Base.Tube AI thumbnail plans, monthly and yearly prices, credit packs and free creator tools. See what each video costs before you subscribe.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -55,7 +56,7 @@ export const metadata: Metadata = {
 
 function pricingFaqs(catalog: SubscriptionCatalog | null) {
   const base = landingFaq(catalog).filter((item) =>
-    /trial|credits|generate|cancel/i.test(item.question),
+    /credits|generate|cancel/i.test(item.question),
   );
   return [
     ...base,
@@ -73,7 +74,7 @@ function pricingFaqs(catalog: SubscriptionCatalog | null) {
 }
 
 function buildJsonLd(catalog: SubscriptionCatalog | null, faqs: Array<{ question: string; answer: string }>) {
-  const offers = (catalog?.plans ?? [])
+  const paidOffers = (catalog?.plans ?? [])
     .filter((plan) => plan.prices.month.currency.toLowerCase() === 'usd')
     .map((plan) => {
       const price = (plan.prices.month.amountCents / 100).toFixed(2);
@@ -93,6 +94,7 @@ function buildJsonLd(catalog: SubscriptionCatalog | null, faqs: Array<{ question
       };
     });
 
+  const offers = [...welcomeSchemaOffers(catalog), ...paidOffers];
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -130,7 +132,7 @@ function buildJsonLd(catalog: SubscriptionCatalog | null, faqs: Array<{ question
 
 export default async function PricingPage() {
   const catalog = await getCatalog();
-  const trial = catalogTrial(catalog);
+  const gift = startOffer(catalog);
   const faqs = pricingFaqs(catalog);
   const jsonLd = buildJsonLd(catalog, faqs);
 
@@ -154,9 +156,8 @@ export default async function PricingPage() {
               <em>Start free, upgrade when it pays off.</em>
             </h1>
             <p className="v2-cp-sub" style={{ maxWidth: 640 }}>
-              Free browser tools and a free YouTube channel audit at $0. Transparent monthly or yearly plans for AI
-              Thumbnails{trial ? ` with a ${trial.days}-day free trial` : ''}. And $0 upfront to launch a Content Pass
-              where you keep 90%.
+              {gift && `Try AI Thumbnails with ${gift.credits} free credits when you verify your email. No card needed. `}
+              For more credits, choose a one-time pack or a monthly or yearly plan. Our browser tools and channel audit are free.
             </p>
           </div>
         </section>
@@ -255,7 +256,7 @@ export default async function PricingPage() {
                     </td>
                     <td className={p.descCell}>
                       3 concepts per video, face &amp; channel style memory, plain-English edits, Test &amp; Compare exports
-                      {trial ? ` (${trial.days}-day free trial)` : ''}
+                      {gift ? ` (${gift.credits} free credits at sign-up)` : ''}
                     </td>
                     <td className={p.actionCell}>
                       <Link href="/ai-thumbnails" className={p.actionLink}>

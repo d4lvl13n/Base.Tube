@@ -28,9 +28,9 @@ export default function StudioCta({
   href: string;
   button?: string;
   images?: { src: string; alt: string }[];
-  /** A line under the button (the free trial's terms). */
+  /** A line under the button (the welcome offer). */
   note?: ReactNode;
-  /** Default: a new tab for another site. The free-trial sign-up opens in the same tab. */
+  /** Default: a new tab for another site. The free sign-up opens in the same tab. */
   newTab?: boolean;
 }) {
   const shots = images.slice(0, 3);

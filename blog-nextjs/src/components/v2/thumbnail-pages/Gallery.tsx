@@ -22,9 +22,9 @@ interface GalleryProps {
   initial: number;
   /** e.g. "Generate in this style" */
   ctaLabel: string;
-  /** The links go to the free-trial sign-up: same tab. */
+  /** The links go to the free sign-up: same tab. */
   sameTab?: boolean;
-  /** The free trial's terms, shown under the link when it starts one. */
+  /** Welcome credit terms, shown under the sign-up link. */
   terms?: string;
 }
 

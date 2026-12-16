@@ -7,7 +7,7 @@ import ThumbnailStylePage from '@/components/v2/thumbnail-pages/ThumbnailStylePa
 import { startOffer } from '@/components/ai-thumbnails/catalog';
 import { getCatalog } from '@/components/ai-thumbnails/data';
 
-// The buttons follow the app's plan catalog (the free trial, its length): read again every hour.
+// The buttons follow the app's plan catalog (welcome credits and expiry): read again every hour.
 export const revalidate = 3600;
 
 // One static page per file in content/thumbnails/ (drafts included, served with noindex).

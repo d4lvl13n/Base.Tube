@@ -1,8 +1,9 @@
 // The home page's fixed facts. Numbers and quotes come only from the owner's research in
 // business-scout/basetube/research-tenant (stats.md for public statistics with their source, and
 // pains.jsonl for creator quotes checked word for word against the Reddit thread). Each one is shown
-// on the page with its source. Prices and the free trial are never written here: they come from the
+// on the page with its source. Prices and the welcome offer are never written here: they come from the
 // app's live plan catalog (see app/page.tsx). Content Pass terms match /pricing.
+import { startOfferTerms, type StartOffer } from '@/components/ai-thumbnails/catalog';
 import { DEMO } from '@/components/ai-thumbnails/content';
 
 export { DEMO };
@@ -12,12 +13,9 @@ export const SIGN_UP_URL = 'https://beta.base.tube/sign-up';
 
 /** What the AI Thumbnails offer costs today, read from the app's catalog; null fields when it is unavailable. */
 export interface HomeOffer {
-  /** Free trial length in days, or null when trials are off or the catalog could not be read. */
-  trialDays: number | null;
+  welcome: StartOffer;
   /** The entry plan's monthly price, formatted ("$24"), or null. */
   fromPrice: string | null;
-  /** The app's sign-up for the entry plan with the free trial (beta.base.tube), or null when trials are off. */
-  trialUrl: string | null;
 }
 
 const CHANNELS = '/images/ai-thumbnails/channels';
@@ -71,16 +69,16 @@ export const PASS_VS_MEMBERSHIP = [
 
 /** The questions a creator asks before signing up, answered with the same facts as /pricing. */
 export function homeFaq(offer: HomeOffer): { question: string; answer: string }[] {
-  const trial = offer.trialDays
-    ? `Yes: a ${offer.trialDays}-day free trial${offer.fromPrice ? `, then plans start at ${offer.fromPrice} a month` : ''}. You can cancel in one click from Settings before it ends.`
-    : 'AI Thumbnails is a monthly or yearly plan. See the pricing page for current plans.';
+  const welcome = offer.welcome
+    ? `Yes. Verify your email on a new account. ${startOfferTerms(offer.welcome)}`
+    : 'See the pricing page for current AI Thumbnails offers.';
   return [
     {
       question: 'Are the free tools really free?',
       answer:
         'Yes. The browser tools (size checker, resizer, preview, A/B tester, title checker, fonts, backgrounds, downloader, banner checker) cost $0 and need no account. The channel audit is also free during the beta.',
     },
-    { question: 'Can I try AI Thumbnails for free?', answer: trial },
+    { question: 'Can I try AI Thumbnails for free?', answer: welcome },
     {
       question: 'When can I sell with Content Pass?',
       answer: 'Content Pass is not open yet. It is the next tool we are launching. The Content Pass page explains how it will work.',

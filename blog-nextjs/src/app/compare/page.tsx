@@ -210,7 +210,7 @@ export default function CompareHubRoute() {
               </h2>
               <p className={s.ctaText}>
                 Run a free channel audit on your recent thumbnails and titles first, then generate three ideas in your
-                channel&apos;s style with a 7-day free trial.
+                channel&apos;s style with your welcome credits. No card needed.
               </p>
               <div className={s.ctaActions}>
                 <Link className="v2-btn v2-btn-primary v2-btn-primary--lg" href="/youtube-channel-audit">

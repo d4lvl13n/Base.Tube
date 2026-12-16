@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { FREE_SIGNUP_URL } from '@/components/ai-thumbnails/catalog';
 import { getImageProps } from 'next/image';
 import { PenLine } from 'lucide-react';
 import { Reveal, RevealHeading } from './reveal';
@@ -70,7 +71,7 @@ const FREE = [
 
 /**
  * The tools a creator can use today (the "#tools" anchor). AI Thumbnails leads, large, with its own
- * way into the app (the free trial). The free tools follow as one ruled row: a large $0 in the
+ * way into the app (a free account). The free tools follow as one ruled row: a large $0 in the
  * page's figure style, then the two tools side by side. No boxes.
  */
 export default function Tools({ offer }: { offer: HomeOffer }) {
@@ -83,14 +84,14 @@ export default function Tools({ offer }: { offer: HomeOffer }) {
           <Reveal className="hp-way-text">
             <p className="hp-tool-eyebrow">
               <span className="hp-tool-eyebrow-name">AI Thumbnails</span>
-              {offer.trialDays ? ` · ${offer.trialDays}-day free trial` : ''}
+              {offer.welcome ? ` · ${offer.welcome.credits} free credits` : ''}
             </p>
             <h3 className="hp-h3">Three thumbnail ideas for every video.</h3>
             <p className="hp-way-lead">With your face and your channel’s style. Change any of them in one sentence.</p>
             <div className="hp-actions hp-lead-actions">
-              {offer.trialUrl ? (
-                <a href={offer.trialUrl} className="hp-btn hp-btn-primary lp-btn-primary">
-                  Start free trial
+              {offer.welcome ? (
+                <a href={FREE_SIGNUP_URL} className="hp-btn hp-btn-primary lp-btn-primary">
+                  Start free
                 </a>
               ) : (
                 <Link href="/ai-thumbnails" className="hp-btn hp-btn-primary lp-btn-primary">
@@ -103,7 +104,7 @@ export default function Tools({ offer }: { offer: HomeOffer }) {
             </div>
             {offer.fromPrice && (
               <p className="hp-lead-price">
-                {offer.trialDays ? 'Then plans' : 'Plans'} from {offer.fromPrice} a month.{' '}
+                {offer.welcome ? 'No card needed. ' : ''}Paid plans from {offer.fromPrice} a month.{' '}
                 <Link href="/pricing" className="hp-inline-link">
                   Pricing
                 </Link>

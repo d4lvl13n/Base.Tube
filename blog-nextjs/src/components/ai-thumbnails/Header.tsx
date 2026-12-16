@@ -8,7 +8,7 @@ import HeaderShell from './HeaderShell';
 /**
  * The landing page's header: Features, Pricing (the plans further down this page), the free review,
  * "Log in" (AI Thumbnails' own sign-in page in the app) and the short start button
- * ("Start free trial", with the yearly price under it: the app's sign-up page, then Stripe Checkout).
+ * for starting without a card.
  */
 export default function Header({ offer }: { offer: StartOffer }) {
   const link = 'text-sm text-white/75 transition-colors hover:text-white';

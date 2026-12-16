@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import { FREE_SIGNUP_URL } from '@/components/ai-thumbnails/catalog';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
@@ -23,6 +24,7 @@ const LINKS: { href: string; label: string; external?: boolean }[] = [
  */
 export default function NavBar() {
   const pathname = usePathname();
+  const studioSignup = pathname === '/' || pathname === '/pricing' || /^\/(ai-thumbnails|thumbnails|compare)(\/|$)/.test(pathname);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -85,7 +87,7 @@ export default function NavBar() {
           <a href={SIGN_IN_URL} className="v2-nav-login">
             Log in
           </a>
-          <a href="https://beta.base.tube/sign-up" className="v2-nav-cta">
+          <a href={studioSignup ? FREE_SIGNUP_URL : 'https://beta.base.tube/sign-up'} className="v2-nav-cta">
             Sign up free
           </a>
           <button

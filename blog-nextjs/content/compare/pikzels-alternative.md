@@ -69,7 +69,7 @@ table:
     edge: us
   - criterion: Free tools & audit
     them: Paid plans (Premium/Ultimate billed monthly or yearly)
-    us: Free browser tools (size, preview, tester, title checker) + free channel audit + 7-day trial
+    us: Free browser tools (size, preview, tester, title checker) + free channel audit + free AI credits with a verified email
     edge: us
 
 pickThem: you specifically want to recreate existing viral YouTube thumbnail formats with a Persona face.
@@ -136,7 +136,7 @@ faq:
       Base.Tube is a strong Pikzels alternative if you want three Test & Compare
       concepts per video, channel style consistency, plain-English edits and a
       free YouTube channel audit. Check [Base.Tube pricing](/pricing) for
-      current plans and the 7-day free trial.
+      current plans and welcome credits.
   - q: Can Base.Tube put my face in thumbnails like Pikzels Persona?
     a: >
       Yes. You upload photos of yourself to your Base.Tube channel profile once,
@@ -151,12 +151,12 @@ faq:
     a: >
       Pikzels offers yearly and monthly credit tiers starting around $28/month
       billed yearly. Base.Tube starts at $24/month (or less billed yearly) with
-      a 7-day free trial and shared credits across generation, edits and audits.
+      shared credits across generation, edits and audits.
       See full details on our [pricing page](/pricing).
   - q: Can I try Base.Tube without paying upfront?
     a: >
       Yes. You can use all browser tools and run a [free YouTube channel audit](/youtube-channel-audit)
-      at $0, and AI Thumbnails includes a free trial before your first charge.
+      at $0. Verify your email on a new account for free AI thumbnail credits. No card required.
 
 related:
   - href: /ai-thumbnails

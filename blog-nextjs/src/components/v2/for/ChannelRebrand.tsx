@@ -22,12 +22,10 @@ export default function ChannelRebrand({
   page,
   href,
   terms,
-  monthly,
 }: {
   page: ForChannel;
   href: string;
   terms: string | null;
-  monthly: { href: string; label: string } | null;
 }) {
   const [view, setView] = useState<View>('after');
   const option = (value: View, label: string) => (
@@ -105,14 +103,9 @@ export default function ChannelRebrand({
 
         <div className={f.action}>
           <a href={href} className={f.button}>
-            Get these thumbnails
+            Create my own thumbnails
           </a>
           {terms && <p className={f.terms}>{terms}</p>}
-          {monthly && (
-            <p className={f.monthly}>
-              <a href={monthly.href}>{monthly.label}</a>
-            </p>
-          )}
         </div>
       </div>
     </div>

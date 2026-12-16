@@ -1,12 +1,9 @@
-import { thumbnailAllowanceText } from './pricingCopy';
-// The plan catalog of AI Thumbnails (GET https://beta.base.tube/api/v1/subscriptions/plans) and the
-// wording built from it, ported from the app (types/subscription.ts, hooks/useSubscription.ts,
-// billing/PlanChoices.tsx, billing/StartOffer.tsx). Visitor-only: this site has no sign-in, so every
-// signed-in branch of the app is left out. No price, video count or trial length is written here.
+// Public offer and plan data from GET /subscriptions/plans. Marketing pages use
+// the same credit amounts, expiration and prices as the signed-in Studio.
 
 export type BillingInterval = 'month' | 'year';
 
-/** The billing period the start buttons and the plan cards offer first. Monthly stays one click away. */
+/** The default billing period for paid plans. */
 export const DEFAULT_INTERVAL: BillingInterval = 'month';
 
 export interface PlanMonthPrice {
@@ -34,8 +31,7 @@ export interface SubscriptionPlan {
   prices: { month: PlanMonthPrice; year: PlanYearPrice };
 }
 
-/** The free trial checkout adds for an account that never had a plan (the same on every plan). */
-export interface SubscriptionTrial {
+export interface WelcomeOffer {
   days: number;
   videos: number;
   credits: number;
@@ -54,8 +50,7 @@ export interface SubscriptionCatalog {
   };
   rolloverMonths: number;
   free: { channelProfiles: number };
-  /** The free trial; null when trials are off (absent on older servers: read as null). */
-  trial?: SubscriptionTrial | null;
+  welcome?: WelcomeOffer | null;
   plans: SubscriptionPlan[];
 }
 
@@ -73,25 +68,16 @@ export const PRIVACY_URL = `${APP_ORIGIN}/privacy`;
 export const TERMS_URL = `${APP_ORIGIN}/terms`;
 export const CREATOR_HUB_URL = `${APP_ORIGIN}/creator-hub`;
 
-/** The app's sign-up page, which goes on to checkout for this plan (with the free trial when `trial`). */
-export function signUpUrl(planId: string, interval: BillingInterval, trial: boolean): string {
-  const query = new URLSearchParams({ plan: planId, interval: trial ? 'month' : interval });
-  if (trial) query.set('trial', '1');
+// Clear any stale checkout intent when starting free, including after a prior visit to pricing.
+export const FREE_SIGNUP_URL = `${APP_ORIGIN}/ai-thumbnails/sign-up?start=free`;
+
+/** Only an explicit paid plan selection should carry billing parameters. */
+export function signUpUrl(planId: string, interval: BillingInterval): string {
+  const query = new URLSearchParams({ plan: planId, interval });
   return `${APP_ORIGIN}/ai-thumbnails/sign-up?${query.toString()}`;
 }
 
-// ---------------------------------------------------------------------------------------------
-// Catalog helpers
-// ---------------------------------------------------------------------------------------------
-
-/** The catalog's free trial when it is a real one (whole days and videos), else null (trials off). */
-export function catalogTrial(catalog: SubscriptionCatalog | null | undefined): SubscriptionTrial | null {
-  const trial = catalog?.trial;
-  if (!trial || !Number.isInteger(trial.days) || trial.days <= 0 || !Number.isInteger(trial.videos) || trial.videos <= 0) return null;
-  return trial;
-}
-
-/** The smallest plan (lowest rank): the one a "Start free trial" button opens. */
+/** The smallest plan (lowest rank) for the starting price. */
 export function entryPlan(catalog: SubscriptionCatalog | null | undefined): SubscriptionPlan | null {
   if (!catalog?.plans.length) return null;
   return catalog.plans.reduce((smallest, plan) => (plan.rank < smallest.rank ? plan : smallest));
@@ -129,26 +115,6 @@ export function planPriceText(plan: SubscriptionPlan, interval: BillingInterval)
 /** "Start Creator · $24/month". */
 export const startPlanLabel = (plan: SubscriptionPlan, interval: BillingInterval) => `Start ${plan.name} · ${planPriceText(plan, interval)}`;
 
-/** "6 videos a month". */
-export const videosPerMonthText = (videos: number) => `${formatCount(videos)} video${videos === 1 ? '' : 's'} a month`;
-
-/** "Start 7-day free trial". */
-export const trialButtonLabel = (trial: SubscriptionTrial) => `Start ${trial.days}-day free trial`;
-
-/** "$199 billed yearly", "$24 billed monthly". */
-export function billedText(plan: SubscriptionPlan, interval: BillingInterval): string {
-  const price = plan.prices[interval];
-  return `${formatPlanMoney(price.amountCents, price.currency)} billed ${interval === 'year' ? 'yearly' : 'monthly'}`;
-}
-
-/** "7-day free trial (180 shared credits), then $24 billed monthly · Cancel before day 8 and pay nothing". */
-export const trialTermsText = (trial: SubscriptionTrial, plan: SubscriptionPlan) =>
-  `${trial.days}-day free trial (${formatCount(trial.credits)} shared credits), then ${billedText(plan, 'month')} · Cancel before day ${trial.days + 1} and pay nothing`;
-
-/** The way to the monthly price next to a yearly button: "Prefer monthly? $24/month, same free trial". */
-export const monthlyChoiceLabel = (plan: SubscriptionPlan, trial: boolean) =>
-  `Prefer monthly? ${planPriceText(plan, 'month')}${trial ? ', same free trial' : ''}`;
-
 /** The best yearly saving in the catalog, as the server computed it. */
 export const bestYearlySaving = (plans: SubscriptionPlan[]) => plans.reduce((best, plan) => Math.max(best, plan.prices.year.savingsPercent || 0), 0);
 
@@ -156,30 +122,34 @@ export const bestYearlySaving = (plans: SubscriptionPlan[]) => plans.reduce((bes
 // The start offer for a visitor (the app's StartOffer, visitor branches only)
 // ---------------------------------------------------------------------------------------------
 
-export type StartOffer =
-  /** The plans did not load: the pricing page instead. */
-  | { kind: 'unavailable' }
-  | { kind: 'trial'; plan: SubscriptionPlan; trial: SubscriptionTrial }
-  | { kind: 'plan'; plan: SubscriptionPlan; generationCredits: number };
+export type StartOffer = WelcomeOffer | null;
 
-/** What the start button offers a visitor. */
+/** Never advertise a trial or paid checkout as the free welcome offer. */
 export function startOffer(catalog: SubscriptionCatalog | null): StartOffer {
-  const plan = entryPlan(catalog);
-  if (!plan) return { kind: 'unavailable' };
-  const trial = catalogTrial(catalog);
-  return trial ? { kind: 'trial', plan, trial } : { kind: 'plan', plan, generationCredits: catalog!.videoBreakdown.conceptCredits };
+  const gift = catalog?.welcome;
+  if (!gift || ![gift.days, gift.videos, gift.credits].every((n) => Number.isSafeInteger(n) && n > 0)) return null;
+  return gift;
 }
 
-/** The line under the start button: the trial's terms, or the plan's price. */
 export function startOfferTerms(offer: StartOffer): string | null {
-  if (offer.kind === 'trial') return trialTermsText(offer.trial, offer.plan);
-  if (offer.kind === 'plan') return `${offer.plan.name}: ${thumbnailAllowanceText(offer.plan.creditsPerMonth, offer.generationCredits)}, ${billedText(offer.plan, DEFAULT_INTERVAL)} · Cancel any time`;
-  return null;
+  if (!offer) return null;
+  return `Get ${formatCount(offer.credits)} free credits for about ${offer.videos} video${offer.videos === 1 ? '' : 's'}. Use them within ${offer.days} days. No card. No watermark. No auto-renewal.`;
 }
 
-// ---------------------------------------------------------------------------------------------
-// FAQ (the app's landingFaq): the video, trial and expiry answers use the catalog's numbers
-// ---------------------------------------------------------------------------------------------
+export function welcomeSchemaOffers(catalog: SubscriptionCatalog | null) {
+  const gift = startOffer(catalog);
+  if (!gift) return [];
+  return [
+    {
+      '@type': 'Offer',
+      name: 'AI Thumbnails welcome credits',
+      price: '0',
+      priceCurrency: 'USD',
+      url: FREE_SIGNUP_URL,
+      description: `One-time offer for new accounts with a verified email. ${startOfferTerms(gift)}`,
+    },
+  ];
+}
 
 export interface FaqItem {
   question: string;
@@ -187,8 +157,7 @@ export interface FaqItem {
 }
 
 export function landingFaq(catalog: SubscriptionCatalog | null): FaqItem[] {
-  const trial = catalogTrial(catalog);
-  const plan = entryPlan(catalog);
+  const gift = startOffer(catalog);
   const planCredits =
     catalog?.rolloverMonths === 0
       ? 'Plan credits stay usable until the end of the month they are for.'
@@ -211,19 +180,15 @@ export function landingFaq(catalog: SubscriptionCatalog | null): FaqItem[] {
       question: 'How many thumbnails can I generate?',
       answer: catalog ? `Each new Studio thumbnail uses ${catalog.videoBreakdown.conceptCredits} credits. The maximum shown on each plan assumes all monthly credits go to new thumbnails. AI edits, thumbnail reviews and channel audits use the same balance, leaving fewer credits for generation.` : 'Monthly credits are shared across new thumbnails, AI edits and audits. See the pricing page for current allowances.',
     },
-    trial
+    gift
       ? {
-          question: 'How does the free trial work?',
-          answer: `${trial.days} days, ${trial.credits} credits shared across thumbnails, AI edits and audits included. Your card is charged on day ${trial.days + 1} unless you cancel, in one click from Settings${
-            plan
-              ? `: ${formatPlanMoney(plan.prices.month.amountCents, plan.prices.month.currency)} per month on ${plan.name}`
-              : ''
-          }.`,
+          question: 'How do I get free credits?',
+          answer: `Verify your email on a new account to get ${formatCount(gift.credits)} credits once. That covers about ${gift.videos} videos with three concepts, two edits and a review per video. You have ${gift.days} days to use them. No card is required and you’re only charged if you choose to buy a plan or credit pack.`,
         }
       : null,
     {
       question: 'Do credits expire?',
-      answer: `${planCredits}${trial ? ' Free trial credits end with the trial.' : ''} Credit packs never expire.`,
+      answer: `${planCredits}${gift ? ` Welcome credits expire after ${gift.days} days.` : ''} Credit packs never expire.`,
     },
     {
       question: 'Why not Canva or Photoshop?',

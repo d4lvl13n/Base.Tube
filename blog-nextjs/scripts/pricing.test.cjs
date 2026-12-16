@@ -17,17 +17,25 @@ function load(filename) {
 }
 const copy = load('pricingCopy.ts');
 const { default: PlanChoices } = load('PlanChoices.tsx');
-const { landingFaq, trialTermsText, signUpUrl, startOffer, startOfferTerms } = load('catalog.ts');
+const { landingFaq, FREE_SIGNUP_URL, signUpUrl, startOffer, startOfferTerms, welcomeSchemaOffers } = load('catalog.ts');
 const { StartOfferButton } = load('Buttons.tsx');
 const plans = [ ['creator', 'Creator', 540, 2400, 19900], ['pro', 'Pro', 1800, 4900, 39900], ['agency', 'Agency', 4500, 9900, 79900] ].map(([id,name,creditsPerMonth,month,year],rank) => ({id,name,rank,creditsPerMonth,videosPerMonth:[6,20,50][rank],channelProfiles:1,highlights:[], prices:{ month:{amountCents:month,currency:'usd'},year:{amountCents:year,currency:'usd',monthlyEquivalentCents:Math.round(year/12),savingsPercent:31}}}));
-const catalog = { plans, trial:{days:7,videos:2,credits:180}, videoCredits:90, videoBreakdown:{concepts:3,conceptCredits:15,edits:2,editCredits:18,audits:1,auditCredits:2}, rolloverMonths:1,free:{channelProfiles:1}};
+const catalog = { plans, trial:null, welcome:{days:30,videos:2,credits:180}, videoCredits:90, videoBreakdown:{concepts:3,conceptCredits:15,edits:2,editCredits:18,audits:1,auditCredits:2}, rolloverMonths:1,free:{channelProfiles:1}};
 test('plan cards show all three maximum allowances, shared usage, and unchanged checkout intents', () => {
   const html = renderToStaticMarkup(React.createElement(PlanChoices,{catalog}));
   for (const n of [36,120,300]) assert.ok(html.includes(`Up to ${n} AI thumbnails per month`));
   assert.ok(html.includes(copy.SHARED_CREDIT_EXPLANATION));
   assert.ok(!html.includes('videos a month'));
   assert.ok(html.includes('plan=creator')); assert.ok(html.includes('interval=month'));
-  assert.ok(trialTermsText(catalog.trial, plans[0]).includes('180 shared credits'));
+  assert.ok(html.includes('180 free credits'));
+  assert.ok(html.includes('about 2 videos'));
+  assert.ok(html.includes('30 days'));
+  assert.ok(html.includes('No card. No watermark. No auto-renewal.'));
+  assert.ok(html.includes('Yearly'));
+  assert.ok(!html.includes('trial'));
+  assert.ok(html.includes('Paid subscriptions renew automatically'));
+  assert.equal((html.match(/start=free/g) || []).length, 1);
+  assert.equal((html.match(/plan=/g) || []).length, 3);
 });
 test('allowances follow changed generation costs and round down', () => {
   assert.equal(copy.thumbnailAllowanceText(540,20),'Up to 27 AI thumbnails per month');
@@ -41,17 +49,60 @@ test('FAQ describes the maximum and shared credits instead of a video quota', ()
   assert.ok(!text.includes('Plans are sold in videos'));
 });
 
-test('all trial entry points renew monthly, including old annual trial requests', () => {
+test('free CTAs go to sign-up with no checkout intent, including on mobile', () => {
   const offer = startOffer(catalog);
-  const html = renderToStaticMarkup(React.createElement(StartOfferButton, {offer, className:'test'}));
-  assert.ok(html.includes('interval=month'));
-  assert.ok(!html.includes('interval=year'));
-  assert.ok(startOfferTerms(offer).includes('$24 billed monthly'));
-  assert.ok(signUpUrl('creator', 'year', true).includes('interval=month'));
-  assert.ok(signUpUrl('creator', 'year', false).includes('interval=year'));
-  assert.ok(trialTermsText(catalog.trial, plans[0]).includes('$24 billed monthly'));
-  const cards = renderToStaticMarkup(React.createElement(PlanChoices,{catalog}));
-  assert.ok(!cards.includes('interval=year'));
-  assert.ok(!cards.includes('then $199'));
-  assert.ok(JSON.stringify(landingFaq(catalog)).includes('$24 per month on Creator'));
+  assert.equal(FREE_SIGNUP_URL, 'https://beta.base.tube/ai-thumbnails/sign-up?start=free');
+  for (const short of [true, false]) {
+    const html = renderToStaticMarkup(React.createElement(StartOfferButton, {offer, short, className:'test'}));
+    assert.ok(html.includes(`href="${FREE_SIGNUP_URL}"`));
+    assert.doesNotMatch(html, /interval=|plan=|trial/i);
+  }
+  assert.match(startOfferTerms(offer), /180 free credits.*2 videos.*30 days.*No card/);
+  const faq = JSON.stringify(landingFaq(catalog));
+  assert.match(faq, /Verify your email.*180 credits once/);
+  assert.match(faq, /Welcome credits expire after 30 days/);
+  assert.doesNotMatch(faq, /trial|charged on day/i);
+  const [schema] = welcomeSchemaOffers(catalog);
+  assert.equal(schema.url, FREE_SIGNUP_URL);
+  assert.equal(schema.price, '0');
+  assert.match(schema.description, /One-time offer.*verified email/);
+});
+
+test('plan selection explicitly preserves the requested billing interval', () => {
+  for (const interval of ['month', 'year']) {
+    assert.equal(signUpUrl('creator', interval), `https://beta.base.tube/ai-thumbnails/sign-up?plan=creator&interval=${interval}`);
+  }
+});
+
+test('stale trial data, unavailable or malformed welcome offers do not start checkout or promise credits', () => {
+  for (const welcome of [null, undefined, {}, {...catalog.welcome,days:0}, {...catalog.welcome,videos:-1}, {...catalog.welcome,credits:1.5}]) {
+    const stale = {...catalog, trial:{days:7,videos:2,credits:180}, welcome};
+    const offer = startOffer(stale);
+    assert.equal(offer, null);
+    assert.deepEqual(welcomeSchemaOffers(stale), []);
+    const html = renderToStaticMarkup(React.createElement(StartOfferButton, {offer}));
+    assert.doesNotMatch(html, /plan=|trial|credits|interval=/i);
+    assert.doesNotMatch(renderToStaticMarkup(React.createElement(PlanChoices, {catalog:stale})), /trial|start=free/i);
+  }
+  assert.equal(startOffer(null), null);
+});
+
+test('niche page preserves idea and attribution without converting them into plan parameters', async () => {
+  const { studioSignupUrl } = await import('../src/components/v2/thumbnail-pages/lib/studio-link.mjs');
+  const url = new URL(studioSignupUrl(FREE_SIGNUP_URL, {prompt:'coffee & tea?plan=pro',ref:'coffee-hero'}));
+  assert.equal(url.searchParams.get('start'), 'free');
+  assert.equal(url.searchParams.get('site_ref'), 'coffee-hero');
+  assert.equal(url.searchParams.get('prompt'), 'Coffee & tea?plan=pro');
+  assert.equal(url.searchParams.has('plan'), false);
+});
+
+test('the public plans response drives welcome copy and its expiration', async (t) => {
+  const { getCatalog } = load('data.ts');
+  t.mock.method(global, 'fetch', async url => {
+    assert.equal(new URL(url).pathname, '/api/v1/subscriptions/plans');
+    return Response.json({ success: true, data: catalog });
+  });
+  const result = await getCatalog();
+  assert.deepEqual(startOffer(result), catalog.welcome);
+  assert.match(startOfferTerms(startOffer(result)), /180 free credits.+30 days/);
 });

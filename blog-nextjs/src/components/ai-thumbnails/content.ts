@@ -1,5 +1,5 @@
 // The fixed facts and quotes of the AI Thumbnails landing page (ported from the app's
-// landingContent.ts). Prices, videos and the free trial are never written here: they come from
+// landingContent.ts). Prices, videos and the welcome offer are never written here: they come from
 // GET https://beta.base.tube/api/v1/subscriptions/plans (see data.ts).
 
 const ASSETS = '/images/ai-thumbnails';

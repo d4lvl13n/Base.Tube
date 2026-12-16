@@ -2,10 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 
 import {
-  DEFAULT_INTERVAL,
-  monthlyChoiceLabel,
-  PRICING_URL,
-  signUpUrl,
+  FREE_SIGNUP_URL,
   startOffer,
   startOfferTerms,
 } from '@/components/ai-thumbnails/catalog';
@@ -13,7 +10,7 @@ import { getCatalog } from '@/components/ai-thumbnails/data';
 import ChannelRebrand from '@/components/v2/for/ChannelRebrand';
 import { getForChannel, getForChannels } from '@/components/v2/for/content';
 
-// The trial's terms follow the app's plan catalog: read again every hour.
+// Welcome credits follow the app's plan catalog: read again every hour.
 export const revalidate = 3600;
 
 // One static page per file in content/for/. Unknown channels return 404. These pages are private: not
@@ -56,15 +53,11 @@ export default async function ForChannelRoute({ params }: Params) {
     return link.toString();
   };
   const offer = startOffer(await getCatalog());
-  const plan = offer.kind === 'unavailable' ? null : offer.plan;
-  const trial = offer.kind === 'trial';
-
   return (
     <ChannelRebrand
       page={page}
-      href={withRef(plan ? signUpUrl(plan.id, DEFAULT_INTERVAL, trial) : PRICING_URL)}
+      href={withRef(FREE_SIGNUP_URL)}
       terms={startOfferTerms(offer)}
-      monthly={plan && { href: withRef(signUpUrl(plan.id, 'month', trial)), label: monthlyChoiceLabel(plan, trial) }}
     />
   );
 }

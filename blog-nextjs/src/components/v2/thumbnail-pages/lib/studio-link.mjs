@@ -19,15 +19,15 @@ export function studioPromptUrl(prompt, ref) {
 }
 
 /**
- * The app's free-trial sign-up (`signUp`, from catalog.ts `signUpUrl`) with an idea and the button
- * that sent the visitor. The app keeps the idea as a draft through the sign-up and the checkout
+ * The app's free sign-up with an idea and the button
+ * that sent the visitor. The app keeps the idea as a draft through sign-up
  * (it waits on the create page), and sends `site_ref` with its conversion events.
  *
  * @param {string} signUp
  * @param {{ prompt?: string, ref?: string }} [opts]
  * @returns {string}
  */
-export function studioTrialUrl(signUp, opts = {}) {
+export function studioSignupUrl(signUp, opts = {}) {
   const u = new URL(signUp);
   if (opts.prompt) u.searchParams.set('prompt', ideaText(opts.prompt).slice(0, 500));
   if (opts.ref) u.searchParams.set('site_ref', opts.ref);

@@ -37,7 +37,7 @@ export default function Hero({ offer }: { offer: HomeOffer }) {
         </div>
         <p className="hp-reassure" data-hp-clear="">
           Free tools, no account needed.
-          {offer.trialDays ? ` AI Thumbnails: ${offer.trialDays}-day free trial.` : ''}
+          {offer.welcome ? ' Try AI Thumbnails without a card.' : ''}
         </p>
         <p className="hp-field-key" data-hp-clear="" aria-hidden="true">
           <span className="hp-key-grey">Grey: viewers a platform keeps.</span>{' '}

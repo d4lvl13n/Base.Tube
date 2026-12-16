@@ -2,20 +2,20 @@
 
 // The plans, shown as maximum new thumbnails per month with a monthly / yearly switch that opens on monthly (the app's
 // PlanChoices, "page" variant, visitor branch only): every plan button goes to the app's sign-up page
-// for that plan and billing period, with the free trial when the catalog offers one.
+// for that plan and billing period. The free offer has its own link without a plan.
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import { thumbnailAllowanceText, SHARED_CREDIT_EXPLANATION } from './pricingCopy';
 import {
   bestYearlySaving,
-  catalogTrial,
+  FREE_SIGNUP_URL,
   DEFAULT_INTERVAL,
   formatCount,
   formatPlanMoney,
   signUpUrl,
   startPlanLabel,
-  trialButtonLabel,
-  trialTermsText,
+  startOffer,
+  startOfferTerms,
   type BillingInterval,
   type SubscriptionCatalog,
   type SubscriptionPlan,
@@ -70,41 +70,31 @@ const primary =
 
 export default function PlanChoices({ catalog }: { catalog: SubscriptionCatalog }) {
   const [interval, setBillingInterval] = useState<BillingInterval>(DEFAULT_INTERVAL);
-  // A visitor: checkout adds the free trial when the catalog has one (the server decides).
-  const trial = catalogTrial(catalog);
-  const checkoutInterval = trial ? 'month' : interval;
-  const startLabel = (plan: SubscriptionPlan) => (trial ? trialButtonLabel(trial) : startPlanLabel(plan, interval));
-  // The trial buttons read the same on every plan: their accessible name says which plan.
-  const startName = (plan: SubscriptionPlan) => (trial ? `${trialButtonLabel(trial)} · ${plan.name}` : undefined);
-
-  const action = (plan: SubscriptionPlan) => {
-    const button = (
-      <a href={signUpUrl(plan.id, checkoutInterval, Boolean(trial))} aria-label={startName(plan)} className={primary}>
-        {startLabel(plan)}
-      </a>
-    );
-    // A trial button says what follows it: what is charged, when, and how to pay nothing.
-    return trial ? (
-      <span className="block space-y-1.5">
-        {button}
-        <span className="block text-center text-xs text-zinc-400">{trialTermsText(trial, plan)}</span>
-      </span>
-    ) : (
-      button
-    );
-  };
+  const gift = startOffer(catalog);
 
   return (
     <div className="space-y-4">
-      <div className="flex justify-center">
-        {trial ? <p className="text-sm text-zinc-400">Monthly billing after your free trial. Cancel anytime.</p> : <IntervalToggle value={interval} onChange={setBillingInterval} plans={catalog.plans} />}
+      {gift && (
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-orange-400/40 bg-orange-400/5 p-5">
+          <div>
+            <h3 className="font-semibold text-white">Start free with a verified email</h3>
+            <p className="mt-1 text-sm text-zinc-300">{startOfferTerms(gift)}</p>
+          </div>
+          <a className="rounded-full bg-white px-5 py-3 text-sm font-semibold text-black" href={FREE_SIGNUP_URL}>
+            Create my first thumbnail
+          </a>
+        </div>
+      )}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-zinc-300">Paid subscriptions renew automatically. Cancel anytime.</p>
+        <IntervalToggle value={interval} onChange={setBillingInterval} plans={catalog.plans} />
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         {catalog.plans.map((plan) => (
           <article key={plan.id} aria-label={plan.name} className="flex flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-5">
             <h3 className="text-lg font-semibold text-white">{plan.name}</h3>
             <p className="mt-1 text-sm text-zinc-300">{thumbnailAllowanceText(plan.creditsPerMonth, catalog.videoBreakdown.conceptCredits)}</p>
-            <PriceLines plan={plan} interval={checkoutInterval} />
+            <PriceLines plan={plan} interval={interval} />
             <p className="mt-1 text-xs text-zinc-500">{formatCount(plan.creditsPerMonth)} credits a month</p>
             <ul className="mt-4 flex-1 space-y-2">
               {plan.highlights.map((line) => (
@@ -114,7 +104,11 @@ export default function PlanChoices({ catalog }: { catalog: SubscriptionCatalog 
                 </li>
               ))}
             </ul>
-            <div className="mt-5">{action(plan)}</div>
+            <div className="mt-5">
+              <a href={signUpUrl(plan.id, interval)} className={primary}>
+                {startPlanLabel(plan, interval)}
+              </a>
+            </div>
           </article>
         ))}
       </div>

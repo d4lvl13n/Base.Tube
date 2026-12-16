@@ -5,7 +5,7 @@ import { RevealHeading } from './motion';
 import PlanChoices from './PlanChoices';
 
 /**
- * The three plans from the catalog, with the pricing page's plan cards and buttons (the free trial),
+ * The three plans from the catalog, with the pricing page's plan cards and buttons (the welcome offer),
  * then the way to the app's full pricing page with the credit packs. Without the catalog: the
  * heading and that link only.
  */

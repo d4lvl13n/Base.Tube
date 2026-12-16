@@ -1,5 +1,5 @@
 // /ai-thumbnails: the AI Thumbnails landing page (ported from the app's ThumbnailLanding). Only true
-// claims: prices, videos and the free trial come from the plan catalog; the Reddit quotes and the
+// claims: prices, videos and the welcome offer come from the plan catalog; the Reddit quotes and the
 // example images are in content.ts with their source. For visitors only: every action links to the app.
 import { landingFaq, startOffer, type SubscriptionCatalog } from './catalog';
 import ChannelMemory from './ChannelMemory';

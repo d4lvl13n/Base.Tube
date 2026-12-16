@@ -50,7 +50,8 @@ function isPlan(value: unknown): value is SubscriptionPlan {
 
 /** The plan catalog, or null when the API does not answer with a complete one. */
 export async function getCatalog(): Promise<SubscriptionCatalog | null> {
-  const data = await getJson('/subscriptions/plans');
+  // Separate the welcome catalog from the previous trial response in the persistent ISR cache.
+  const data = await getJson('/subscriptions/plans?offer=welcome');
   if (!isObject(data) || !Array.isArray(data.plans) || data.plans.length === 0 || !data.plans.every(isPlan)) return null;
   const breakdown = data.videoBreakdown;
   if (
@@ -60,8 +61,7 @@ export async function getCatalog(): Promise<SubscriptionCatalog | null> {
     !['concepts', 'conceptCredits', 'edits', 'editCredits', 'audits', 'auditCredits'].every((key) => isNumber(breakdown[key]))
   )
     return null;
-  const trial = isObject(data.trial) && isNumber(data.trial.days) && isNumber(data.trial.videos) ? data.trial : null;
-  return { ...(data as unknown as SubscriptionCatalog), trial: trial as SubscriptionCatalog['trial'] };
+  return data as unknown as SubscriptionCatalog;
 }
 
 /**

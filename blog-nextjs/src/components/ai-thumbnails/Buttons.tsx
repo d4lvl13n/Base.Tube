@@ -1,47 +1,16 @@
 import { ArrowRight, ScanSearch } from 'lucide-react';
-import {
-  AUDIT_URL,
-  DEFAULT_INTERVAL,
-  planPriceText,
-  PRICING_URL,
-  signUpUrl,
-  startPlanLabel,
-  trialButtonLabel,
-  type StartOffer,
-} from './catalog';
+import { AUDIT_URL, FREE_SIGNUP_URL, type StartOffer } from './catalog';
 
-/** The main call to action (the free trial or plan button): warm gradient with a light sweeping across. */
 export const primaryButton =
   'lp-btn-primary inline-flex h-14 items-center justify-center gap-2 whitespace-nowrap rounded-full px-8 text-base font-semibold text-white';
 
-/**
- * The start button for a visitor (the app's StartOfferButton, visitor branches only):
- * "Start 7-day free trial" (the header's short form: "Start free trial", with the price under it)
- * goes to the app's sign-up page with the entry plan, billed monthly; the plan with its price when
- * there is no trial; "See plans" when the catalog did not load (and in the header when there is no
- * trial).
- */
 export function StartOfferButton({ offer, short = false, className }: { offer: StartOffer; short?: boolean; className: string }) {
-  if (offer.kind === 'unavailable' || (short && offer.kind === 'plan'))
-    return (
-      <a href={PRICING_URL} className={className}>
-        See plans
-      </a>
-    );
-  const trial = offer.kind === 'trial' ? offer.trial : null;
-  const label = trial ? (short ? 'Start free trial' : trialButtonLabel(trial)) : startPlanLabel(offer.plan, DEFAULT_INTERVAL);
   return (
-    <a href={signUpUrl(offer.plan.id, DEFAULT_INTERVAL, Boolean(trial))} className={className}>
-      {label}
-      {short && <span className="text-[11px] font-medium text-black/60">then {planPriceText(offer.plan, DEFAULT_INTERVAL)}</span>}
+    <a href={FREE_SIGNUP_URL} className={className}>
+      {offer ? (short ? 'Start free' : 'Create my first thumbnail') : 'Open Studio'}
+      {short && offer && <span className="text-[11px] font-medium text-black/60">No card needed</span>}
     </a>
   );
-}
-
-/** Trials always continue on monthly billing. */
-export function MonthlyChoice({ offer, className = '' }: { offer: StartOffer; className?: string }) {
-  if (offer.kind !== 'trial') return null;
-  return <p className={`text-sm text-zinc-400 ${className}`}>Monthly billing after your free trial. Cancel anytime.</p>;
 }
 
 /**

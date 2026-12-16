@@ -32,7 +32,7 @@ export function FinalCall({ offer }: { offer: HomeOffer }) {
         <Reveal delay={0.2}>
           <p className="hp-final-sub">
             Check your thumbnails and titles for free, no account needed. When you want new thumbnails in your style, try AI
-            Thumbnails{offer.trialDays ? ` free for ${offer.trialDays} days` : ''}.
+            Thumbnails{offer.welcome ? ' with free credits and no card' : ''}.
           </p>
           <div className="hp-actions">
             <Link href="/tools" className="hp-btn hp-btn-primary lp-btn-primary">
