@@ -4,9 +4,10 @@ import { app, errorCode, Failure, Host, type Envelope } from './host';
 import { review, audit, project } from './contracts';
 import { ChannelAudit } from './audit';
 import { Thumbnail } from './review';
+import { Generation } from './generation';
 import { Saved } from './project';
 
-declare const CARD: 'project' | 'audit' | 'thumbnail' | 'compare';
+declare const CARD: 'project' | 'audit' | 'thumbnail' | 'compare' | 'generation';
 const ui = createRoot(document.querySelector('main')!);
 let context: McpUiHostContext = {};
 let input: Record<string, unknown> = {};
@@ -19,6 +20,7 @@ let closed = false;
 function Content({ result, locale }: { result: unknown; locale: 'fr' | 'en' }) {
   if (failure) return <Failure code={failure} />;
   if (!result) return <p role="status">{locale === 'fr' ? 'Chargement…' : 'Loading…'}</p>;
+  if (CARD === 'generation') return <Generation result={result} />;
   if (CARD === 'audit') {
     const parsed = audit.safeParse(result);
     if (parsed.success && (!input.auditRef || parsed.data.auditRef === input.auditRef))

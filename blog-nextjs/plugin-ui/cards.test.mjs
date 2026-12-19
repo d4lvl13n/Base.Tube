@@ -49,6 +49,7 @@ async function mount(
     width = 768,
     dark = false,
     tools = true,
+    downloads = false,
     clock = false,
     meta = {},
     replies = [],
@@ -81,7 +82,7 @@ async function mount(
   }
   const html = await readFile('plugin-ui/dist/' + kind + '-v1.html', 'utf8');
   const data = result(content, { locale, previews, ...meta });
-  await page.evaluate(mountFixture, { html, data, input, locale, dark, tools, replies, width });
+  await page.evaluate(mountFixture, { html, data, input, locale, dark, tools, replies, width, downloads });
   const f = page.frameLocator('iframe');
   await f.locator('h1,[role=alert]').first().waitFor();
   const calls = () => page.evaluate(() => window.host.actions);
@@ -476,3 +477,323 @@ for (const [kind, data] of Object.entries({ thumbnail: single, compare, audit: c
     assert.deepEqual(await ctx.calls(), []);
   });
 }
+
+// Paid Studio actions. All calls are routed to the isolated MCP test host.
+function toolRequest({ params: { name, arguments: args } }) {
+  // The host allocates a fresh JSON-RPC progress token per request.
+  return { name, arguments: args };
+}
+const operationId = '1c809218-8ba4-42ed-8737-75421e754882';
+const projectId = projectUrl.split('/').at(-1);
+const editId = 'cd1e9400-1b61-4d08-9eb3-189f920e6121';
+const instruction = 'Remonter le prix à droite sans changer la composition.';
+const pictureMeta = () => ({
+  previews: Object.fromEntries(previews.map(({ label, dataUrl }) => [label, dataUrl])),
+});
+function ticket(status = 'quoted', edit = false) {
+  const count = edit ? 1 : 3;
+  const items = variants.slice(0, count).map(({ label }, index) => {
+    const ready = status === 'succeeded' || (status === 'partial' && index !== 1);
+    return {
+      label,
+      status: ready
+        ? 'succeeded'
+        : status === 'running'
+          ? 'queued'
+          : status === 'partial'
+            ? 'failed'
+            : status,
+      ...(ready ? { versionId: '79f266f7-cbb0-430e-966d-a52a8106f4a' + (edit ? 7 : index) } : {}),
+      quotedCredits: edit ? 18 : 15,
+      capturedCredits: ready ? (edit ? 18 : 15) : 0,
+    };
+  });
+  const capturedCredits = items.reduce((sum, i) => sum + i.capturedCredits, 0);
+  const quotedCredits = edit ? 18 : 45;
+  const reservedCredits = status === 'running' ? quotedCredits : 0;
+  return {
+    version: '1.0',
+    operationId: edit ? editId : operationId,
+    projectUrl,
+    projectId,
+    action: edit ? 'edit' : 'generate',
+    count,
+    ...(edit ? {} : { quality: 'high' }),
+    title: compare.title,
+    ...(edit
+      ? { instruction, versionId: '79f266f7-cbb0-430e-966d-a52a8106f4a1' }
+      : {
+          direction:
+            'A. Deux prix face à face, les deux cafés vus du dessus.\nB. Une tasse par couleur, prix en grand.\nC. Gros plan sur la crème et le contraste des prix.',
+        }),
+    status,
+    quotedCredits,
+    capturedCredits,
+    reservedCredits,
+    releasedCredits: status === 'partial' ? 15 : 0,
+    availableCredits: (edit ? 55 : 100) - capturedCredits - reservedCredits,
+    expiresAt: new Date(Date.now() + 600_000).toISOString(),
+    retryAfterSeconds: 4,
+    items,
+    warnings: [],
+  };
+}
+async function jpg(versionId) {
+  const file = await sharp('public/images/plugin/coffee-B.png').resize(1280, 720).jpeg().toBuffer();
+  return result(
+    {
+      version: '1.0',
+      versionId,
+      filename: 'version-b.jpg',
+      mimeType: 'image/jpeg',
+      width: 1280,
+      height: 720,
+      bytes: file.length,
+      creditsCharged: 0,
+    },
+    { exportDataUrl: 'data:image/jpeg;base64,' + file.toString('base64') },
+  );
+}
+
+test('Studio • no automatic credit reservation, double click, status, selected export, download and distinct edit approval', async (t) => {
+  const ready = ticket('succeeded');
+  const versionId = ready.items[1].versionId;
+  const exported = await jpg(versionId);
+  const ctx = await mount(t, 'generation', ticket(), {
+    downloads: true,
+    replies: [
+      result(ticket('running')),
+      result(ready, pictureMeta()),
+      exported,
+      result(ticket('quoted', true)),
+      result(ticket('succeeded', true), pictureMeta()),
+    ],
+  });
+  const { f, calls } = ctx;
+  await capture(ctx, 'studio-quote', true);
+  assert.deepEqual(await calls(), []);
+  await f.locator('.decision button').evaluate((button) => {
+    button.click();
+    button.click();
+  });
+  await f.getByText('Actualisation automatique').waitFor();
+  await capture(ctx, 'studio-working', true);
+  const start = (await calls()).map(toolRequest);
+  assert.deepEqual(start, [
+    {
+      name: 'generate_thumbnails',
+      arguments: { operationId, expectedCredits: 45, confirmed: true, locale: 'fr' },
+    },
+  ]);
+
+  await f.getByRole('button', { name: 'Choisir B' }).press('Enter');
+  await capture(ctx, 'studio-results', true);
+  assert.equal(await f.locator('img').count(), 3);
+  assert.deepEqual(toolRequest((await calls())[1]), {
+    name: 'get_generation_status',
+    arguments: { operationId, locale: 'fr' },
+  });
+  await click(f, 'Agrandir B');
+  assert.equal(await f.locator('.enlarged').getAttribute('src'), pictureMeta().previews.B);
+  await click(f, 'Fermer l’aperçu');
+  await click(f, 'Exporter B · JPEG');
+  await click(f, 'Télécharger');
+  const exportedCall = toolRequest((await calls())[2]);
+  assert.deepEqual(exportedCall, {
+    name: 'export_thumbnail',
+    arguments: { versionId, format: 'jpeg', size: 'youtube', locale: 'fr' },
+  });
+  const downloaded = (await calls())[3];
+  assert.equal(downloaded.method, 'ui/download-file');
+  assert.equal(downloaded.params.contents[0].resource.blob, exported._meta.exportDataUrl.split(',')[1]);
+  await click(f, 'Retoucher B');
+  await f.locator('textarea').fill(instruction);
+  await click(f, 'Obtenir le devis');
+  await f.getByText('Confirmer la retouche · 18 crédits').waitFor();
+  await capture(ctx, 'studio-edit', true);
+  const args = (await calls())[4].params;
+  assert.equal(args.name, 'quote_generation');
+  assert.match(args.arguments.requestKey, /^[a-z0-9]{32}$/);
+  assert.deepEqual(args.arguments, {
+    requestKey: args.arguments.requestKey,
+    action: 'edit',
+    projectId,
+    versionId,
+    instruction,
+    locale: 'fr',
+  });
+  assert.equal((await calls()).length, 5);
+  await click(f, 'Confirmer la retouche · 18 crédits');
+  await f.getByText('Terminé').waitFor();
+  assert.deepEqual(toolRequest((await calls())[5]), {
+    name: 'edit_thumbnail',
+    arguments: { operationId: editId, expectedCredits: 18, confirmed: true, locale: 'fr' },
+  });
+  assert.equal((await calls()).length, 6);
+});
+
+test('Studio • lost confirmation response allows a status read only, partial charges and no private network requests', async (t) => {
+  const ctx = await mount(t, 'generation', ticket(), {
+    width: 390,
+    locale: 'en',
+    dark: true,
+    replies: [failure('OUTCOME_UNKNOWN'), result(ticket('partial'), pictureMeta())],
+  });
+  const { f, calls } = ctx;
+  await click(f, 'Generate · 45 credits');
+  await f.getByRole('alert').waitFor();
+  assert.equal(await f.locator('.decision button').count(), 0);
+  await click(f, 'Check status');
+  await f.getByText('Partly complete').waitFor();
+  await capture(ctx, 'studio-partial', true);
+  assert.equal(await f.getByRole('button', { name: 'Failed B 0 credits', exact: true }).isEnabled(), false);
+  assert.deepEqual(await f.locator('.ledger strong').allTextContents(), [
+    '30 credits',
+    '15 credits',
+    '70 credits',
+  ]);
+  await f.getByRole('button', { name: /Select C/ }).click();
+  await f.getByText('Export C · JPEG').waitFor();
+  assert.deepEqual(
+    (await calls()).map((a) => a.params.name),
+    ['generate_thumbnails', 'get_generation_status'],
+  );
+});
+
+test('Studio • an edit quote can be declined or retried with the same request key without a debit', async (t) => {
+  const { f, calls } = await mount(t, 'generation', ticket('succeeded'), {
+    meta: pictureMeta(),
+    replies: [failure('AUTH_REQUIRED'), result(ticket('quoted', true))],
+  });
+  await f.getByRole('button', { name: /Choisir B/ }).click();
+  await click(f, 'Retoucher B');
+  await f.locator('textarea').fill(instruction);
+  await click(f, 'Obtenir le devis');
+  await f.getByRole('alert').waitFor();
+  await click(f, 'Obtenir le devis');
+  await click(f, 'Retour aux résultats');
+  await f.getByText('Exporter B · JPEG').waitFor();
+  const actions = await calls();
+  assert.deepEqual(
+    actions.map((a) => a.params.name),
+    ['quote_generation', 'quote_generation'],
+  );
+  assert.deepEqual(toolRequest(actions[0]), toolRequest(actions[1]));
+});
+
+test('Studio • block underfunded, malformed and stale quotes, cross-operation replies, mismatched export and private URLs', async (t) => {
+  const { f, calls, page } = await mount(
+    t,
+    'generation',
+    { ...ticket(), availableCredits: 12 },
+    {
+      width: 320,
+      replies: [result({ ...ticket('succeeded'), operationId: editId }, pictureMeta()), await jpg(editId)],
+    },
+  );
+  await f.getByText(/Solde insuffisant/).waitFor();
+  assert.equal(await f.locator('.decision button').count(), 0);
+  const notify = async (data) => page.evaluate((params) => window.host.notify('tool-result', params), data);
+  await notify(result({ ...ticket(), expiresAt: '2010-01-01T00:00:00.000Z' }));
+  await f.getByText(/a expiré/).waitFor();
+  assert.equal(await f.locator('.decision button').count(), 0);
+  await notify(result({ ...ticket(), quotedCredits: 1 }));
+  await f.getByRole('alert').waitFor();
+  assert.equal(await f.locator('button').count(), 0);
+  await notify(result(ticket('running')));
+  await click(f, 'Vérifier le statut');
+  await f.getByRole('alert').waitFor();
+  assert.equal(await f.locator('img').count(), 0);
+  await notify(
+    result(ticket('succeeded'), { previews: { A: 'https://files.example.invalid/private-image' } }),
+  );
+  await click(f, 'Exporter A · JPEG');
+  await f.getByRole('alert').waitFor();
+  assert.equal(await f.locator('img').count(), 0);
+  assert.deepEqual(
+    (await calls()).map((a) => a.params.name),
+    ['get_generation_status', 'export_thumbnail'],
+  );
+});
+
+test('Studio • standalone export in hosts without downloads, only valid image data and canonical filename', async (t) => {
+  const data = await jpg(editId);
+  const ctx = await mount(t, 'generation', data.structuredContent, {
+    meta: data._meta,
+    input: { versionId: editId },
+    tools: false,
+    width: 320,
+  });
+  await ctx.f.getByText(/Enregistrez l’image/).waitFor();
+  await capture(ctx, 'studio-export', true);
+  await ctx.page.evaluate((params) => window.host.notify('tool-result', params), {
+    ...data,
+    structuredContent: { ...data.structuredContent, filename: '../unsafe.jpg' },
+  });
+  await ctx.f.getByRole('alert').waitFor();
+  assert.equal(await ctx.f.locator('img').count(), 0);
+  assert.deepEqual(await ctx.calls(), []);
+});
+
+test('Studio • read-only host, mobile to desktop, dark and light, no automatic requests', async (t) => {
+  const ctx = await mount(t, 'generation', ticket('succeeded'), { meta: pictureMeta(), tools: false });
+  for (const width of [320, 390, 768]) {
+    await ctx.page.setViewportSize({ width, height: 1600 });
+    for (const theme of ['dark', 'light']) {
+      await ctx.page.evaluate((theme) => window.host.notify('host-context-changed', { theme }), theme);
+      await ctx.f.locator('html[data-theme=' + theme + ']').waitFor();
+      await capture(ctx, 'studio-' + width + '-' + theme, true);
+    }
+  }
+  assert.equal(await ctx.f.locator('.actions').count(), 0);
+  assert.deepEqual(await ctx.calls(), []);
+});
+
+test('Studio • quote expires on screen and cannot trigger an action', async (t) => {
+  const expiresAt = new Date(2026, 1, 1, 0, 1, 10).toISOString();
+  const { f, page, calls } = await mount(t, 'generation', { ...ticket(), expiresAt }, { clock: true });
+  await f.locator('.decision button').waitFor();
+  await page.clock.fastForward(10_100);
+  await f.getByText(/a expiré/).waitFor();
+  assert.equal(await f.locator('.decision button').count(), 0);
+  assert.deepEqual(await calls(), []);
+});
+
+test('Studio • one status read in flight at a time, delay, stop on auth loss and teardown', async (t) => {
+  const { f, page, calls, reply } = await mount(t, 'generation', ticket('running'), { clock: true });
+  await f.getByText('Actualisation automatique').waitFor();
+  await page.clock.fastForward(3900);
+  assert.deepEqual(await calls(), []);
+  await page.clock.fastForward(100);
+  await f.locator('button:disabled').filter({ hasText: 'Vérifier le statut' }).waitFor();
+  await page.clock.fastForward(10_000);
+  assert.equal((await calls()).length, 1);
+  await reply(failure('AUTH_REQUIRED'));
+  await f.getByRole('alert').waitFor();
+  await page.clock.fastForward(120_000);
+  assert.equal((await calls()).length, 1);
+  await page.evaluate(() => window.host.send({ method: 'ui/resource-teardown', params: {}, id: 111 }));
+  await f.locator('h1').waitFor({ state: 'detached' });
+  assert.equal(await f.locator('main').innerText(), '');
+});
+
+test('Studio • a failed B never shifts C, missing C preview still selects and exports C', async (t) => {
+  const partial = ticket('partial');
+  const versionId = partial.items[2].versionId;
+  const ctx = await mount(t, 'generation', partial, {
+    locale: 'en',
+    width: 390,
+    meta: { previews: { A: pictureMeta().previews.A } },
+    replies: [await jpg(versionId)],
+  });
+  const { f, calls } = ctx;
+  assert.equal(await f.locator('.tiles img').count(), 1);
+  assert.equal(await f.getByRole('button', { name: 'Failed B 0 credits' }).isEnabled(), false);
+  await f.getByRole('button', { name: /Select.*Preview unavailable C/ }).press('Enter');
+  await capture(ctx, 'studio-missing-preview', true);
+  await click(f, 'Export C · JPEG');
+  await f.getByText('Save the image above, or request the file in chat.').waitFor();
+  assert.deepEqual((await calls()).map(toolRequest), [
+    { name: 'export_thumbnail', arguments: { versionId, format: 'jpeg', size: 'youtube', locale: 'en' } },
+  ]);
+});

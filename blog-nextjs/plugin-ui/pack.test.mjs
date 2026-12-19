@@ -44,5 +44,6 @@ test('P01 • exact UI archive inventory, standalone HTML, no fixtures or absolu
     'compare-v1.html',
     'audit-v1.html',
     'project-v1.html',
+    'generation-v1.html',
   ]);
 });

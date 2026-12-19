@@ -1,5 +1,5 @@
 // Browser-only test fixture. Run with page.evaluate in a page without network access.
-export function mountFixture({ html, data, input, locale, dark, tools, replies, width }) {
+export function mountFixture({ html, data, input, locale, dark, tools, replies, width, downloads }) {
   document.body.style.margin = 0;
   const frame = document.createElement('iframe');
   frame.sandbox = 'allow-scripts';
@@ -21,7 +21,11 @@ export function mountFixture({ html, data, input, locale, dark, tools, replies, 
         result: {
           protocolVersion: params.protocolVersion,
           hostInfo: { name: 'MCP browser fixture', version: '1.0' },
-          hostCapabilities: { openLinks: {}, ...(tools ? { serverTools: {} } : {}) },
+          hostCapabilities: {
+            openLinks: {},
+            ...(downloads ? { downloadFile: {} } : {}),
+            ...(tools ? { serverTools: {} } : {}),
+          },
           hostContext: {
             theme: dark ? 'dark' : 'light',
             locale,
