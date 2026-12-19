@@ -90,7 +90,8 @@ export function ChannelAudit({ data }: { data: Audit }) {
     report?.channelName ??
     (typeof meta.channel === 'string'
       ? meta.channel
-      : typeof input.channel === 'string'
+      : typeof input.channel === 'string' &&
+          /^(?:@[\p{L}\p{N}\p{M}._·-]{1,63}|UC[\w-]{22})$/u.test(input.channel)
         ? input.channel
         : '');
   const status = {
