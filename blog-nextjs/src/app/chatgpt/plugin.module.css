@@ -35,3 +35,5 @@
 .section article{gap:12px}.hero h1{font-size:clamp(38px,9vw,62px)}.hero>div:first-child p{font-size:17px}
 .section blockquote{font-size:21px}.top{font-size:10px}.top a{font-size:12px}.choices{gap:4px}
 }
+
+.page :global(.v2-btn-primary) {color:#19120b}

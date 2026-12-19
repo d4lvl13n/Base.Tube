@@ -45,6 +45,7 @@ export default function Footer() {
           <nav aria-label="Resources">
             <p className="mb-4 text-sm font-semibold text-white">Resources</p>
             <div className="space-y-2.5">
+              <Link href="/chatgpt" className={footerLink}>ChatGPT &amp; Codex</Link>
               <Link href="/tools" className={footerLink}>
                 Free tools
               </Link>

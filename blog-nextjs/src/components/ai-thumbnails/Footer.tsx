@@ -35,6 +35,7 @@ export default function Footer() {
               <a href={STUDIO_URL} className={footerLink}>
                 Studio
               </a>
+              <Link href="/chatgpt" className={footerLink}>ChatGPT &amp; Codex</Link>
               <Link href="/tools" className={footerLink}>
                 Free YouTube tools
               </Link>
