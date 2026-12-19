@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowJs": false, "jsx": "react-jsx", "incremental": false },
+  "include": ["./*.ts", "./*.tsx", "../src/components/v2/thumbnail-tester/analysis.ts"]
+}

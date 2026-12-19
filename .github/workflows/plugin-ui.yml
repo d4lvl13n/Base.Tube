@@ -1,0 +1,62 @@
+name: Base.Tube MCP Apps
+
+on:
+  pull_request:
+    paths:
+      - 'blog-nextjs/plugin-ui/**'
+      - 'blog-nextjs/src/components/v2/thumbnail-tester/**'
+      - 'blog-nextjs/public/images/ai-thumbnails/examples/**'
+      - 'blog-nextjs/public/images/plugin/**'
+      - 'blog-nextjs/package*.json'
+      - '.github/workflows/plugin-ui.yml'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    defaults:
+      run:
+        working-directory: blog-nextjs
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: blog-nextjs/package-lock.json
+      - run: npm ci --no-fund --no-audit
+      - run: npm run check:plugin-ui
+      - run: ./node_modules/.bin/playwright install --with-deps chromium
+      - run: npm run test:plugin-ui
+      - name: Confirm identical bytes on a second build
+        run: |
+          cd plugin-ui/dist
+          sha256sum --check basetube-ui-v1.tar.gz.sha256
+          cp basetube-ui-v1.tar.gz.sha256 "$RUNNER_TEMP/expected.sha256"
+          cd ../..
+          npm run build:plugin-ui
+          cd plugin-ui/dist
+          sha256sum --check "$RUNNER_TEMP/expected.sha256"
+      - uses: actions/upload-artifact@v7
+        if: success()
+        with:
+          name: basetube-ui-v1
+          path: |
+            blog-nextjs/plugin-ui/dist/basetube-ui-v1.tar.gz
+            blog-nextjs/plugin-ui/dist/basetube-ui-v1.tar.gz.sha256
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: browser-evidence
+          path: blog-nextjs/output/playwright/
+          retention-days: 7
+          if-no-files-found: ignore
