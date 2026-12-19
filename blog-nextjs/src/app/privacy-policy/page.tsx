@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Metadata } from 'next';
 import NavBar from '@/components/v2/NavBar';
 import Footer from '@/components/v2/Footer';
@@ -17,6 +18,13 @@ export default function PrivacyPolicyPage() {
         <div className="v2-legal-container">
           <span className="v2-legal-updated">Effective December 6, 2026</span>
           <h1>Privacy Policy</h1>
+
+          <section id="plugin">
+            <h2>ChatGPT and Codex plugin</h2>
+            <p>For a preview, Base.Tube reads your selected image or a public YouTube thumbnail, removes metadata and measures a centered crop. A critique or comparison also sends smaller images, the title or goal you supply and layout measurements to OpenAI for safety screening and analysis. We process these one-off images in memory without adding them to your Base.Tube library. Your host and AI providers process their own copies under their applicable terms.</p>
+            <p>We use short-lived, pseudonymous rate limits to prevent abuse. We do not match these identifiers to marketing profiles. Diagnostic events contain technical status, timing and costs. Your Base.Tube account is required to save a project or run a channel audit. Clerk handles authorization. Public channel information is retrieved through YouTube or our public data provider and analyzed with AI. The plugin does not request access to private YouTube Analytics.</p>
+            <p>Saved reports, project history and any original framing you explicitly import follow the account retention rules below. Short-term request records prevent duplicates for seven days. We retain the source of a saved project alongside the project. Disconnecting the plugin stops further access through that connection. To request deletion of stored items, contact <a href="mailto:support@base.tube">support@base.tube</a>. See <Link href="/chatgpt#help">plugin help</Link>.</p>
+          </section>
 
           <section>
             <h2>1. Who we are</h2>

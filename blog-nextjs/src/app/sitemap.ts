@@ -55,6 +55,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: baseUrl + '/chatgpt',
+      changeFrequency: 'monthly', priority: 0.8,
+    },
+    {
+      url: baseUrl + '/chatgpt/fr',
+      changeFrequency: 'monthly', priority: 0.7,
+    },
+    {
       url: `${baseUrl}/youtube-channel-audit`,
       lastModified: new Date('2026-09-30'),
       changeFrequency: 'monthly',

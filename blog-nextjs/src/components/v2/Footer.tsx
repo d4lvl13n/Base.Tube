@@ -40,6 +40,7 @@ const tools = [
   { href: '/tools/youtube-thumbnail-resizer', label: 'Thumbnail resizer' },
   { href: '/tools/youtube-thumbnail-preview', label: 'Thumbnail preview' },
   { href: '/tools/youtube-thumbnail-tester', label: 'Thumbnail tester' },
+  { href: '/chatgpt', label: 'ChatGPT & Codex' },
   { href: '/tools/youtube-title-checker', label: 'Title checker' },
   { href: '/tools/video-to-thumbnail', label: 'Video to thumbnail' },
   { href: '/youtube-thumbnail-fonts', label: 'Thumbnail fonts' },

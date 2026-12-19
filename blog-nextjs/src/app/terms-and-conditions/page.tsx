@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { Metadata } from 'next';
 import NavBar from '@/components/v2/NavBar';
 import Footer from '@/components/v2/Footer';
@@ -17,6 +18,11 @@ export default function TermsPage() {
         <div className="v2-legal-container">
           <span className="v2-legal-updated">Effective April 14, 2026</span>
           <h1>Terms and Conditions</h1>
+
+          <section id="plugin">
+            <h2>Using Base.Tube in ChatGPT and Codex</h2>
+            <p>Only send material you have the right to use. Check recommendations against your own video and audience. Measurements and editorial suggestions cannot guarantee a click-through rate or any result. You decide whether to save content to Studio. An account is required for saved reports and projects. Free limits apply. These plugin tools cannot purchase credits, generate a new image or publish a video. Separate actions you choose on the Base.Tube website may use credits. <Link href="/chatgpt#help">Get help with the plugin</Link>.</p>
+          </section>
 
           <section>
             <h2>1. Agreement to terms</h2>
