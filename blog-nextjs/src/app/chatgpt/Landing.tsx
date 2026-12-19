@@ -78,6 +78,7 @@ export default function Landing({fr=false}:{fr?:boolean}) {
             'Déconnectez Base.Tube dans votre client. Pour effacer des données enregistrées ou signaler une interruption, écrivez à l’assistance depuis l’adresse de votre compte. N’envoyez aucun mot de passe, jeton ou lien temporaire.')],
         ].map(([question,answer])=><details key={question}><summary>{question}</summary><p>{answer}</p></details>)}
         <div className={s.links}>
+          <span>{t('This plugin is published by Codolie labs sl.', 'Ce plugin est édité par Codolie labs sl.')}</span>
           <a href="mailto:support@base.tube">support@base.tube</a>
           <Link href="/privacy-policy#plugin">{t('Privacy','Confidentialité')}</Link>
           <Link href="/terms-and-conditions#plugin">{t('Terms','Conditions')}</Link>
