@@ -28,6 +28,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      {
+        source: '/12-youtube-thumbnail-rules-do-and-dont-examples',
+        destination: '/blog/12-youtube-thumbnail-rules-do-and-dont-examples',
+        permanent: true,
+      },
+      {
+        source: '/how-to-make-a-youtube-thumbnail-step-by-step-2026',
+        destination: '/blog/how-to-make-a-youtube-thumbnail-step-by-step-2026',
+        permanent: true,
+      },
       // The old thumbnail tool page: AI Thumbnails now has its landing page here.
       { source: '/tools/thumbnail-generator', destination: '/ai-thumbnails', permanent: true },
       // Modern Warfare 4 is covered on the Call of Duty page.
