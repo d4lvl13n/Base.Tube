@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { app, errorCode, Failure, Host, Notices, Open, useText } from './host';
 import { useIntent } from './project';
-import { readFrame, readExport, type Download, type Frame, type Operation } from './generation-contracts';
+import { readComposition, readFrame, readExport, type Download, type Frame, type Operation } from './generation-contracts';
 
 type Selection = Operation['items'][number];
 type Task = 'confirm' | 'refresh' | 'edit' | 'export';
@@ -669,6 +669,8 @@ function Studio({ initial }: { initial: Frame }) {
 export function Generation({ result }: { result: unknown }) {
   const { meta, input } = useContext(Host);
   const t = useText();
+  const composition = readComposition(result, meta);
+  if (composition) return <Composed data={composition} key={composition.outputs[0].versionId} />;
   const frame = readFrame(result, meta);
   if (
     frame &&
@@ -689,4 +691,57 @@ export function Generation({ result }: { result: unknown }) {
       </section>
     );
   return <Failure code="UNAVAILABLE" />;
+}
+
+function Composed({ data }: { data: NonNullable<ReturnType<typeof readComposition>> }) {
+  const t = useText();
+  const { language } = useContext(Host);
+  const [selected, select] = useState(0);
+  const [phone, setPhone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [file, setFile] = useState<Download>();
+  const [failure, setFailure] = useState(false);
+  const controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const versionId = data.outputs[selected].versionId;
+  async function download() {
+    if (controller.current) return;
+    const task = new AbortController();
+    controller.current = task;
+    setBusy(true);
+    setFailure(false);
+    try {
+      const answer = await app.callServerTool({
+        name: 'export_thumbnail',
+        arguments: { versionId, format: 'jpeg', size: 'youtube', locale: language },
+      }, { signal: task.signal, timeout: 35_000 });
+      const value = !answer.isError && readExport(answer.structuredContent, answer._meta);
+      if (!value || value.versionId !== versionId) throw new Error('Export unavailable');
+      if (!task.signal.aborted) setFile(value);
+    } catch { if (!task.signal.aborted) setFailure(true); }
+    finally { controller.current = null; if (!task.signal.aborted) setBusy(false); }
+  }
+  return <section className="studio stack">
+    <div className="eyebrow">{t('Studio · No credits used', 'Studio · Aucun crédit débité')}</div>
+    <h1>{t('Your composition', 'Votre montage')}</h1>
+    {data.previews.length > 0 ? <>
+      <div className={'design-preview' + (phone ? ' phone' : '')}>
+        <img src={data.previews[selected]} alt={t('Composition ', 'Montage ') + 'ABC'[selected]} />
+        {phone && <span aria-label={t('Example duration', 'Durée simulée')}>12:34</span>}
+      </div>
+      <button type="button" aria-pressed={phone} onClick={() => setPhone(!phone)}>
+        {t('Phone preview', 'Aperçu mobile')}
+      </button>
+    </> : <p>{t('Preview unavailable. Use the export below.', 'Aperçu indisponible. Utilisez l’export ci-dessous.')}</p>}
+    {data.outputs.length > 1 && <div className="design-choices">
+      {data.outputs.map((v, index) => <button key={v.versionId} type="button" disabled={busy}
+        aria-pressed={selected === index} onClick={() => {select(index); setFile(undefined); setFailure(false);}}>
+        {data.previews[index] && <img src={data.previews[index]} alt="" />} {'ABC'[index]}
+      </button>)}
+    </div>}
+    {file ? <DownloadView file={file} /> :
+      <button type="button" disabled={busy} onClick={download}>{t('Export JPEG', 'Exporter en JPEG')} · {'ABC'[selected]}</button>}
+    {failure && <p role="alert">{t('Try exporting in Studio.', 'Essayez l’export dans Studio.')}</p>}
+    <Open href={data.projectUrl}>{t('Open project in Studio', 'Ouvrir le projet dans Studio')}</Open>
+  </section>;
 }

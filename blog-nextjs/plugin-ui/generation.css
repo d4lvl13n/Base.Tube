@@ -239,3 +239,10 @@
   min-height: 32px;
   margin-block: -5px;
 }
+.design-preview { position:relative; width:100%; margin:auto; }
+.design-preview.phone { max-width:320px; }
+.design-preview img,.design-choices img { display:block; width:100%; aspect-ratio:16/9; border-radius:9px; }
+.design-preview span { position:absolute; bottom:4px; right:4px; border-radius:4px; padding:2px 6px; background:#000e; color:white; font-size:12px; font-weight:600; }
+.design-choices { display:flex; gap:8px; }
+.design-choices button { min-width:0; flex:1; padding:6px; display:flex; flex-direction:column; gap:4px; }
+.design-choices button[aria-pressed=true] { outline:2px solid var(--accent); }

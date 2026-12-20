@@ -31,7 +31,7 @@ The build emits `plugin-ui/dist/basetube-ui-v1.tar.gz` and its `.sha256` file. T
 | `compare-v1.html` | `compare_thumbnails` |
 | `audit-v1.html` | `audit_youtube_channel` and `get_audit_report` |
 | `project-v1.html` | `create_studio_project` |
-| `generation-v1.html` | `quote_generation`, `generate_thumbnails`, `edit_thumbnail`, `get_generation_status`, `export_thumbnail` |
+| `generation-v1.html` | `quote_generation`, `generate_thumbnails`, `edit_thumbnail`, `get_generation_status`, `export_thumbnail`, `compose_thumbnail`, `update_composition`, `render_variants` |
 
 The server serves each HTML file at `ui://basetube/<filename>` using `text/html;profile=mcp-app`. The host must allow inline script and style plus `data:` images. The views require no connection to a CDN, browser storage, OAuth tokens or direct requests to Base.Tube. Publish the backend and these files together. To roll back, restore the previous server with its matching archive. For a breaking wire change use new resource URIs.
 

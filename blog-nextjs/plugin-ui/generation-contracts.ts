@@ -109,3 +109,18 @@ export function readExport(data: unknown, meta?: Record<string, unknown>): Downl
     return;
   return { ...parsed.data, url };
 }
+
+const composition = z.object({
+  version: z.literal('1.0'),
+  projectId: id,
+  projectUrl: z.string().regex(projectUrl),
+  creditsCharged: z.literal(0),
+  outputs: z.array(z.object({ versionId: id, assetId: id })).min(1).max(3),
+}).refine(value => value.projectUrl.endsWith('/' + value.projectId));
+
+export function readComposition(result: unknown, meta: Record<string, unknown>) {
+  const value = composition.safeParse(result);
+  if (!value.success) return;
+  const previews = z.array(picture).length(value.data.outputs.length).safeParse(meta.previews);
+  return { ...value.data, previews: previews.success ? previews.data : [] };
+}

@@ -802,3 +802,22 @@ test('Studio • a failed B never shifts C, missing C preview still selects and 
     { name: 'export_thumbnail', arguments: { versionId, format: 'jpeg', size: 'youtube', locale: 'en' } },
   ]);
 });
+
+test('Studio • compare three real-image variants and export the selected one only', async t => {
+  const ready = ticket('succeeded');
+  const outputs = ready.items.map(({versionId}) => ({versionId, assetId:versionId}));
+  const ctx = await mount(t, 'generation', {version:'1.0',projectId, projectUrl, creditsCharged:0, outputs}, {
+    meta:{locale:'fr', previews:Object.values(pictureMeta().previews)}, width:360,
+    replies:[await jpg(outputs[1].versionId)],
+  });
+  const {f,calls}=ctx;
+  await f.getByRole('button',{name:'B',exact:true}).click();
+  await f.getByRole('button',{name:'Aperçu mobile'}).click();
+  await f.locator('.design-preview.phone span').waitFor();
+  await f.getByRole('button',{name:/Exporter en JPEG · B/}).click();
+  await f.locator('.design-choices button:not([disabled])').first().waitFor();
+  const tools=await calls();
+  assert.equal(tools.length,1);
+  assert.equal(tools[0].params.name,'export_thumbnail');
+  assert.equal(tools[0].params.arguments.versionId,outputs[1].versionId);
+});
