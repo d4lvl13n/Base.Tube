@@ -205,6 +205,7 @@ function Quote({
           )}
         </dl>
       </div>
+      <Notices items={value.warnings} />
       {expired ? (
         <Notices
           items={[
@@ -563,7 +564,7 @@ function Studio({ initial }: { initial: Frame }) {
           </div>
         </>
       )}
-      <Notices items={v.warnings} />
+      {!quoted && <Notices items={v.warnings} />}
       {problem && <Problem error={problem} />}
       {canCall && retry && (
         <div className="row">

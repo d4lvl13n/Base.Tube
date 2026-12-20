@@ -559,7 +559,8 @@ test('Studio • no automatic credit reservation, double click, status, selected
   const ready = ticket('succeeded');
   const versionId = ready.items[1].versionId;
   const exported = await jpg(versionId);
-  const ctx = await mount(t, 'generation', ticket(), {
+  const warning = 'Style proposé — Image de référence « Rivages ».';
+  const ctx = await mount(t, 'generation', { ...ticket(), warnings: [warning] }, {
     downloads: true,
     replies: [
       result(ticket('running')),
@@ -570,6 +571,10 @@ test('Studio • no automatic credit reservation, double click, status, selected
     ],
   });
   const { f, calls } = ctx;
+  const styleNotice = f.getByText(warning, { exact: true });
+  await styleNotice.waitFor();
+  assert.equal(await styleNotice.count(), 1);
+  assert.ok((await styleNotice.boundingBox()).y < (await f.locator('.decision button').boundingBox()).y);
   await capture(ctx, 'studio-quote', true);
   assert.deepEqual(await calls(), []);
   await f.locator('.decision button').evaluate((button) => {
